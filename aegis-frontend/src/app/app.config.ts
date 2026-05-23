@@ -9,10 +9,16 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
+import { ThemeService } from './core/theme/theme.service';
 
 function initializeAuthentication() {
   const authService = inject(AuthService);
   return () => authService.initialize();
+}
+
+function initializeTheme() {
+  const themeService = inject(ThemeService);
+  return () => themeService.initialize();
 }
 
 export const appConfig: ApplicationConfig = {
@@ -24,6 +30,11 @@ export const appConfig: ApplicationConfig = {
       provide: APP_INITIALIZER,
       multi: true,
       useFactory: initializeAuthentication,
+    },
+    {
+      provide: APP_INITIALIZER,
+      multi: true,
+      useFactory: initializeTheme,
     },
   ],
 };

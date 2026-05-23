@@ -11,7 +11,8 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private static readonly storageKey = 'aegis.access-token';
+  private static readonly persistentStorageKey = 'aegis.access-token';
+  private static readonly sessionStorageKey = 'aegis.session-token';
 
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
@@ -50,8 +51,23 @@ export class AuthService {
     return this.http.post<AuthSessionResponse>('/api/login', credentials);
   }
 
-  applySession(session: AuthSessionResponse): void {
-    localStorage.setItem(AuthService.storageKey, session.accessToken);
+  applySession(
+    session: AuthSessionResponse,
+    rememberSession = false,
+  ): void {
+    this.clearStoredTokens();
+
+    const storage = rememberSession
+      ? this.getStorage('local')
+      : this.getStorage('session');
+
+    storage?.setItem(
+      rememberSession
+        ? AuthService.persistentStorageKey
+        : AuthService.sessionStorageKey,
+      session.accessToken,
+    );
+
     this.accessTokenState.set(session.accessToken);
     this.currentUserState.set(session.user);
   }
@@ -65,16 +81,29 @@ export class AuthService {
   }
 
   private clearSession(): void {
-    localStorage.removeItem(AuthService.storageKey);
+    this.clearStoredTokens();
     this.accessTokenState.set(null);
     this.currentUserState.set(null);
   }
 
   private readStoredToken(): string | null {
-    if (typeof localStorage === 'undefined') {
+    return (
+      this.getStorage('local')?.getItem(AuthService.persistentStorageKey) ??
+      this.getStorage('session')?.getItem(AuthService.sessionStorageKey) ??
+      null
+    );
+  }
+
+  private clearStoredTokens(): void {
+    this.getStorage('local')?.removeItem(AuthService.persistentStorageKey);
+    this.getStorage('session')?.removeItem(AuthService.sessionStorageKey);
+  }
+
+  private getStorage(storageType: 'local' | 'session'): Storage | null {
+    if (typeof window === 'undefined') {
       return null;
     }
 
-    return localStorage.getItem(AuthService.storageKey);
+    return storageType === 'local' ? window.localStorage : window.sessionStorage;
   }
 }
