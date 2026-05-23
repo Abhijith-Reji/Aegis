@@ -1,0 +1,82 @@
+<div class="dashboard-shell">
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">Aegis / Sample Dashboard</p>
+      <h1>Welcome back, {{ firstName() }}.</h1>
+    </div>
+
+    <div class="header-actions">
+      <div class="user-pill">
+        <span>{{ roleLabel() }}</span>
+        <strong>{{ currentUser()?.email }}</strong>
+      </div>
+
+      <button type="button" class="logout-button" (click)="logout()">
+        Log out
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <section class="hero-card">
+      <p class="eyebrow">Phase 1 preview</p>
+      <h2>Scheduling stays reliable when access starts clean.</h2>
+      <p>
+        This protected shell is the immediate landing area after login. It shows
+        the direction for queue visibility, slot health, and role-based clinic
+        operations from your PRD.
+      </p>
+
+      <div class="summary-grid">
+        @for (card of summaryCards; track card.label) {
+          <article class="summary-card">
+            <span>{{ card.label }}</span>
+            <strong>{{ card.value }}</strong>
+            <p>{{ card.note }}</p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Queue lanes</p>
+          <h3>Live token posture</h3>
+        </div>
+      </div>
+
+      <ul class="panel-list">
+        @for (lane of queueLanes; track lane.lane) {
+          <li>
+            <div>
+              <strong>{{ lane.lane }}</strong>
+              <span>{{ lane.tokens }}</span>
+            </div>
+            <p>{{ lane.load }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Operations pulse</p>
+          <h3>Team and system checks</h3>
+        </div>
+      </div>
+
+      <ul class="panel-list">
+        @for (item of teamPulse; track item.member) {
+          <li>
+            <div>
+              <strong>{{ item.member }}</strong>
+            </div>
+            <p>{{ item.status }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  </main>
+</div>

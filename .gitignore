@@ -1,0 +1,6 @@
+.agents/
+skills-lock.json
+aegis-backend/node_modules/
+aegis-frontend/node_modules/
+aegis-backend/.env
+aegis-frontend/.env
