@@ -1,0 +1,56 @@
+<p-toast position="bottom-right"></p-toast>
+
+<div class="page-header">
+  <div class="header-content">
+    <h1 class="page-title">System Settings</h1>
+    <p class="page-subtitle">Configure global application parameters and operational rules.</p>
+  </div>
+</div>
+
+<div class="settings-grid">
+  <p-card styleClass="settings-card h-full">
+    <ng-template pTemplate="title">
+      <div class="card-header">
+        <div class="card-icon">
+          <i class="pi pi-cog"></i>
+        </div>
+        <span>Booking Configuration</span>
+      </div>
+    </ng-template>
+    
+    <ng-template pTemplate="subtitle">
+      Set limits on how far in advance appointments can be scheduled.
+    </ng-template>
+
+    <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" class="settings-form mt-4">
+      <div class="field">
+        <label for="maxDays" class="font-medium mb-2 block">Maximum Advance Booking (Days)</label>
+        <p-inputnumber 
+          id="maxDays" 
+          formControlName="MAX_ADVANCE_BOOKING_DAYS" 
+          [showButtons]="true" 
+          buttonLayout="horizontal" 
+          spinnerMode="horizontal" 
+          [min]="1" 
+          [max]="365"
+          decrementButtonClass="p-button-secondary"
+          incrementButtonClass="p-button-secondary"
+          incrementButtonIcon="pi pi-plus" 
+          decrementButtonIcon="pi pi-minus"
+          [style]="{'width':'100%'}"
+        ></p-inputnumber>
+        <small class="text-muted block mt-2">Limits the calendar selection to this many days into the future.</small>
+      </div>
+
+      <div class="form-actions mt-5">
+        <p-button 
+          type="submit" 
+          label="Save Settings" 
+          icon="pi pi-save" 
+          [loading]="isSaving()" 
+          [disabled]="settingsForm.invalid"
+        ></p-button>
+      </div>
+    </form>
+  </p-card>
+</div>

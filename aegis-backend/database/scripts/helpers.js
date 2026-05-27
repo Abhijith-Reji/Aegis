@@ -82,14 +82,7 @@ async function seedDatabase(databaseConfig, seedUserConfig) {
     await appPool.query(
       `
         INSERT INTO users (
-          user_id,
-          name,
-          email,
-          password_hash,
-          role,
-          status,
-          created_at,
-          updated_at
+          user_id, name, email, password_hash, role, status, created_at, updated_at
         )
         VALUES ($1, $2, $3, $4, $5, 'active', $6, $6)
         ON CONFLICT (email) DO UPDATE
@@ -109,6 +102,40 @@ async function seedDatabase(databaseConfig, seedUserConfig) {
         now,
       ],
     );
+
+    // Dummy doctor for Phase 1 testing
+    const doctorId = crypto.randomUUID();
+    await appPool.query(
+      `
+        INSERT INTO doctors (doctor_id, doctor_name, specialization, availability)
+        VALUES ($1, $2, $3, $4)
+        ON CONFLICT DO NOTHING
+      `,
+      [
+        doctorId,
+        'Dr. John Doe',
+        'Cardiology',
+        'Mon-Fri 09:00-17:00'
+      ]
+    );
+
+    // Dummy schedule for doctor
+    await appPool.query(
+      `
+        INSERT INTO schedules (schedule_id, doctor_id, start_time, end_time, interval_minutes, token_limit)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        ON CONFLICT DO NOTHING
+      `,
+      [
+        crypto.randomUUID(),
+        doctorId,
+        '09:00:00',
+        '17:00:00',
+        30,
+        16
+      ]
+    );
+
   } finally {
     await appPool.end();
   }

@@ -126,13 +126,14 @@ Database repositories can stay under:
 database/repositories/
 ```
 
-Suggested future repositories:
+Implemented Repositories:
 
 - `user-repository.js`
 - `doctor-repository.js`
 - `patient-repository.js`
 - `schedule-repository.js`
 - `appointment-repository.js`
+- `settings-repository.js`
 
 ## Development Rules
 

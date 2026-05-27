@@ -38,6 +38,7 @@ Use `features/` for user-facing business modules:
 - doctors
 - patients
 - schedules
+- settings
 
 Each feature should own its page components and its own service/model files when those files are feature-specific.
 
@@ -51,13 +52,20 @@ Recommended future route direction:
 
 ```text
 /login
-/dashboard
-/appointments
-/doctors
-/patients
-/schedules
-/admin/users
+/dashboard       (Overview)
+/appointments    (Admin/Staff & Patient access to Book/View appointments)
+/doctors         (Admin/Staff to manage, Patient to search/view)
+/patients        (Admin/Staff to view demographics)
+/schedules       (Admin/Staff to manage schedules)
+/profile         (Patient demographic view/edit)
+/settings        (Admin/Staff manage global configurations)
+/admin/users     (Admin manage users)
+/admin/privilege (Admin manage privileges)
+/admin/audit     (Admin view audit logs)
 ```
+
+## Shared Capabilities
+Admin/Staff users have elevated rights but must also be able to perform core patient functions (e.g. searching doctors, booking appointments, viewing demographics). These feature components should be role-aware and adapt their UI (e.g., showing an "Action" column for admins, or allowing an admin to select *which* patient they are booking for, whereas a patient booking flow defaults to themselves).
 
 ## Auth Flow
 

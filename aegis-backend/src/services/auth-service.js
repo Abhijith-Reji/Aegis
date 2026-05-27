@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
@@ -5,10 +6,47 @@ const { ForbiddenError, UnauthorizedError } = require('../utils/errors');
 const { normalizeEmail } = require('../utils/validation');
 
 class AuthService {
-  constructor({ userRepository, jwtSecret, jwtExpiresIn }) {
+  constructor({ userRepository, patientRepository, jwtSecret, jwtExpiresIn }) {
     this.userRepository = userRepository;
+    this.patientRepository = patientRepository;
     this.jwtSecret = jwtSecret;
     this.jwtExpiresIn = jwtExpiresIn;
+  }
+
+  async registerPatient(payload) {
+    const email = normalizeEmail(payload.email);
+    const existingUser = await this.userRepository.findByEmail(email);
+
+    if (existingUser) {
+      throw new Error('Email is already registered.');
+    }
+
+    const passwordHash = await bcrypt.hash(payload.password, 10);
+    const userId = crypto.randomUUID();
+
+    const user = await this.userRepository.create({
+      id: userId,
+      name: payload.name,
+      email: email,
+      passwordHash: passwordHash,
+      role: 'patient',
+      status: 'active'
+    });
+
+    // Create the patient profile
+    await this.patientRepository.create({
+      id: crypto.randomUUID(),
+      patientName: payload.name,
+      mobileNumber: payload.mobileNumber || null,
+      gender: payload.gender || null,
+      age: payload.age || null,
+      userId: userId
+    });
+
+    return {
+      accessToken: this.createAccessToken(user),
+      user: this.sanitizeUser(user),
+    };
   }
 
   async login(credentials) {
