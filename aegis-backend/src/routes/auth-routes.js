@@ -24,6 +24,17 @@ function createAuthRouter({ authService }) {
     }
   });
 
+  router.post('/register', async (request, response, next) => {
+    try {
+      // Assuming validation is handled or simplistic for now
+      const payload = request.body;
+      const session = await authService.registerPatient(payload);
+      response.json(session);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.get('/me', authenticate(authService), async (request, response, next) => {
     try {
       const user = await authService.getCurrentUser(request.auth.userId);

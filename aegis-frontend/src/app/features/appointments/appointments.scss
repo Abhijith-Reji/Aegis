@@ -1,0 +1,213 @@
+.page-header {
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+
+  .header-content {
+    flex: 1;
+  }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--theme-accent-strong);
+    margin: 0 0 0.5rem 0;
+  }
+
+  .page-subtitle {
+    color: var(--theme-ink-muted);
+    margin: 0;
+    font-size: 1.1rem;
+  }
+}
+
+.appointments-list {
+  display: block;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  gap: 1rem;
+
+  ::ng-deep .cancel-btn {
+    margin-right: 0.5rem;
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  .card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: var(--theme-badge-fill);
+    color: var(--theme-accent-strong);
+    
+    &.list-icon {
+      background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    }
+  }
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.doctor-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  .doc-avatar {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-stroke);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme-ink-muted);
+  }
+
+  .doc-details {
+    display: flex;
+    flex-direction: column;
+
+    .doc-name {
+      font-weight: 600;
+      color: var(--theme-ink-strong);
+    }
+
+    .doc-spec {
+      font-size: 0.75rem;
+      color: var(--theme-ink-muted);
+    }
+  }
+}
+
+.table-cell-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.token-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: var(--theme-surface-subtle);
+  border: 1px solid var(--theme-stroke);
+  font-weight: 700;
+  font-family: var(--font-display);
+  color: var(--theme-ink-strong);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--theme-ink-muted);
+  
+  .empty-icon {
+    font-size: 3rem;
+    opacity: 0.5;
+  }
+  
+  p {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+}
+
+.no-slots-msg {
+  grid-column: 1 / -1;
+  color: var(--theme-ink-muted);
+  font-size: 0.9rem;
+  padding: 1rem;
+  background: var(--theme-surface-subtle);
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label {
+      margin-bottom: 0;
+    }
+  }
+
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+
+    .slot-btn {
+      padding: 0.75rem 0.5rem;
+      border: 1px solid var(--theme-stroke-soft);
+      border-radius: 0.75rem;
+      background: var(--theme-surface-subtle);
+      color: var(--theme-ink-strong);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: center;
+      font-family: var(--font-display);
+      position: relative;
+      overflow: hidden;
+
+      &:hover:not(.disabled) {
+        border-color: var(--theme-primary);
+        background: color-mix(in srgb, var(--theme-primary) 10%, transparent);
+        color: var(--theme-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--theme-primary) 15%, transparent);
+      }
+
+      &.selected {
+        background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-accent) 100%);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 6px 15px color-mix(in srgb, var(--theme-primary) 30%, transparent);
+        transform: translateY(-2px) scale(1.02);
+      }
+
+      &.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        background: var(--theme-surface-sunken);
+        color: var(--theme-ink-muted);
+        text-decoration: line-through;
+        border-color: transparent;
+      }
+    }
+  }
+}

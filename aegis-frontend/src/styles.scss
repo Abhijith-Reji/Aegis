@@ -1,4 +1,8 @@
 :root {
+  /* ==========================================================================
+     TYPOGRAPHY
+     Developers: Change these variables to globally update the app's fonts.
+     ========================================================================== */
   --font-display: 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
   --font-body: 'Aptos', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
 }
@@ -135,8 +139,12 @@ body {
 
 button,
 input,
+optgroup,
+select,
+textarea,
 a {
   font: inherit;
+  font-family: var(--font-body);
   touch-action: manipulation;
 }
 
@@ -151,4 +159,125 @@ a {
 
 ::selection {
   background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+/* PrimeNG Theme Overrides to match Aegis Design System */
+.p-card {
+  border-radius: 1.75rem;
+  border: 1px solid var(--theme-stroke);
+  box-shadow: var(--theme-shadow-soft);
+  background: var(--theme-surface);
+  backdrop-filter: blur(14px);
+  color: var(--theme-ink-strong);
+}
+
+.p-card-body {
+  padding: clamp(1.4rem, 2vw, 2rem);
+}
+
+.p-card-title,
+.page-title,
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--theme-accent-strong);
+}
+
+.p-button {
+  border-radius: 0.9rem;
+  font-weight: 700;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.p-button:not(.p-button-outlined):not(.p-button-text) {
+  background: var(--theme-button-fill);
+  color: var(--theme-button-text);
+  border: 0;
+  box-shadow: var(--theme-button-shadow);
+}
+
+.p-button:not(.p-button-outlined):not(.p-button-text):hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--theme-button-fill);
+}
+
+.p-button-outlined {
+  border-color: var(--theme-stroke);
+  color: var(--theme-ink-strong);
+}
+
+/* Forms */
+.p-inputtext, .p-select {
+  border-radius: 0.9rem;
+  border: 1px solid var(--theme-field-stroke);
+  background: var(--theme-field-fill);
+  color: var(--theme-ink-strong);
+  box-shadow: inset 0 1px 0 var(--theme-highlight);
+}
+
+.p-inputtext:enabled:focus, .p-select:not(.p-disabled).p-focus {
+  border-color: var(--theme-focus-ring);
+  box-shadow: 0 0 0 4px var(--theme-focus-glow);
+}
+
+/* Tables */
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--theme-surface-subtle);
+  color: var(--theme-ink-strong);
+  border-bottom: 1px solid var(--theme-stroke-soft);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  background: transparent;
+  color: var(--theme-ink-muted);
+  border-bottom: 1px solid var(--theme-stroke-soft);
+}
+
+/* Panels */
+.p-select-overlay, .p-datepicker {
+  background: var(--theme-surface-strong);
+  border: 1px solid var(--theme-stroke);
+  border-radius: 1rem;
+  color: var(--theme-ink-strong);
+}
+
+/* Layout Utilities for Flex Tables */
+.flex-table-card {
+  height: calc(100vh - 16rem); /* 16rem offset to avoid page scrollbar */
+  display: flex;
+  flex-direction: column;
+
+  ::ng-deep .p-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  ::ng-deep .p-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  ::ng-deep p-table {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  ::ng-deep .p-datatable {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
 }

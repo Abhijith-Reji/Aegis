@@ -104,8 +104,10 @@ Patients access their own portal to manage their health appointments.
 
 #### 7.5 Token-Based Queue System
 - Configurable slot intervals and sequential token generation.
+- **Movie-Ticket Style Booking**: Available slots are presented as a grid of selectable tokens. Booked tokens are visually disabled (greyed out).
 - Token availability monitoring and queue overflow prevention.
 - Booking stops once limit is reached; "Slots Full" alert appears and alternative slots are suggested.
+- **Booking Constraints**: Configurable `MAX_ADVANCE_BOOKING_DAYS` setting restricts how far into the future users can schedule appointments.
 
 #### 7.6 User Interface & Experience (UI/UX)
 - **Mobile Responsiveness:** The system must support Android devices, iPhones, tablets, and desktop browsers with responsive layouts, touch-friendly controls, and fast-loading screens.
@@ -132,17 +134,19 @@ The application should support packaging through Electron to create Windows exec
 ### 10. Database Design (High-Level)
 - **Users:** user_id, name, email, password, role, status
 - **Doctors:** doctor_id, doctor_name, specialization, availability
-- **Patients:** patient_id, patient_name, mobile_number, gender, age, user_id (FK to Users)
+- **Patients:** patient_id, patient_name, mobile_number, gender, age, dob, blood_group, address, email, emergency_contact, marital_status, occupation, nationality, user_id (FK to Users)
 - **Appointments:** appointment_id, patient_id, doctor_id, appointment_date, token_number, status
 - **Schedules:** schedule_id, doctor_id, start_time, end_time, interval_minutes, token_limit
+- **System Settings:** setting_key, setting_value (e.g. MAX_ADVANCE_BOOKING_DAYS)
 - **Audit Logs:** log_id, action, user_id, timestamp, details (For Admin view)
 
 ### 11. API Requirements
 - **Authentication APIs:** `POST /login`, `POST /register`, `POST /google-login`
-- **Doctor APIs:** `GET /doctors`, `POST /doctors`, `PUT /doctors/:id`
+- **Doctor APIs:** `GET /doctors`, `POST /doctors`, `PUT /doctors/:id`, `GET /doctors/:doctorId/slots`
 - **Patient APIs:** `GET /patients`, `POST /patients`, `GET /patients/me`
 - **Appointment APIs:** `GET /appointments`, `POST /appointments`, `PUT /appointments/:id/cancel`
 - **Schedule APIs:** `GET /schedules`, `POST /schedules`
+- **Settings APIs:** `GET /settings`, `PUT /settings`
 
 ### 12. Suggested Architecture
 - **Frontend Layer:** Angular Application (Admin Panel, Staff Dashboard, Patient Portal)
