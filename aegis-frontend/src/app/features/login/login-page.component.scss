@@ -191,7 +191,7 @@
 .field-error,
 .support-note,
 .session-copy p:last-child,
-.page-footer p:last-child {
+p:last-child {
   color: var(--theme-ink-muted);
 }
 
@@ -465,24 +465,6 @@
   font-weight: 700;
 }
 
-.page-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  max-width: 1110px;
-  width: 100%;
-  margin: 0 auto;
-  padding-top: 1rem;
-  border-top: 1px solid var(--theme-stroke-soft);
-  font-size: 0.9rem;
-  color: var(--theme-ink-muted);
-}
-
-.page-footer p {
-  margin: 0;
-}
-
 .theme-toggle:focus-visible,
 .portal-pill:focus-visible,
 .top-link:focus-visible,
@@ -504,23 +486,17 @@
 
   .topbar,
   .top-links,
-  .top-actions,
-  .page-footer {
+  .top-actions {
     flex-direction: column;
   }
 
-  .topbar,
-  .page-footer {
+  .topbar {
     align-items: stretch;
   }
 
   .top-links,
   .top-actions {
     justify-content: space-between;
-  }
-
-  .page-footer {
-    text-align: center;
   }
 
   .session-card {
