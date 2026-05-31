@@ -8,9 +8,16 @@ aegis-frontend/
     app/
       core/
         auth/
+        services/
       features/
+        appointments/
         dashboard/
+        doctors/
         login/
+        patients/
+        privilege/
+        schedules/
+        settings/
       app.config.ts
       app.routes.ts
       app.ts

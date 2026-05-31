@@ -73,6 +73,7 @@ Build output:
 ## Recommended Frontend Development Rules
 
 - **Theming & UI:** Use PrimeNG components with the Aura theme preset (configured in `app.config.ts`). Apply the custom color variables and styles defined in `styles.scss` for a unified aesthetic across all new UIs.
+- **Table Layouts:** When building data grids, wrap them in a `<p-card styleClass="flex-table-card">` and set `scrollHeight="flex"` on the `<p-table>`. This custom utility class forces the grid to dynamically stretch and fill vertical screen space while anchoring the paginator to the bottom.
 - **Dual-Role Components:** When building features like Book Appointment or View Demographics, design them to handle both `patient` and `admin/staff` users. Use `AuthService.currentUser()` to determine the layout context (e.g., hiding a patient selector for patients, but showing it for admins).
 - Put business features inside `src/app/features/<feature-name>`.
 - Put cross-cutting infrastructure inside `src/app/core`.
