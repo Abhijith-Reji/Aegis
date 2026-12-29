@@ -1,0 +1,89 @@
+name: aegis
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: aegis-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aegis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aegis_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-aegis}
+      TZ: ${CLINIC_TIMEZONE:-Asia/Kolkata}
+    volumes:
+      - aegis_pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aegis} -d ${POSTGRES_DB:-aegis}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - aegis_net
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: aegis-server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-aegis}:${POSTGRES_PASSWORD:-aegis_dev_password}@db:5432/${POSTGRES_DB:-aegis}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env (min 32 chars)}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:4200}
+      CLINIC_TIMEZONE: ${CLINIC_TIMEZONE:-Asia/Kolkata}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-300}
+      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-20}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-Dr. Arvind Mehta}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@aegis.local}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-ChangeMe@Admin123}
+      SEED_STAFF_NAME: ${SEED_STAFF_NAME:-Meera Krishnan}
+      SEED_STAFF_EMAIL: ${SEED_STAFF_EMAIL:-staff@aegis.local}
+      SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-ChangeMe@Staff123}
+      SEED_PATIENT_NAME: ${SEED_PATIENT_NAME:-Priya Nair}
+      SEED_PATIENT_EMAIL: ${SEED_PATIENT_EMAIL:-patient@aegis.local}
+      SEED_PATIENT_PASSWORD: ${SEED_PATIENT_PASSWORD:-ChangeMe@Patient123}
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - aegis_net
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: aegis-client
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "${CLIENT_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz > /dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - aegis_net
+
+volumes:
+  aegis_pg_data:
+    name: aegis_pg_data
+
+networks:
+  aegis_net:
+    name: aegis_net
+    driver: bridge

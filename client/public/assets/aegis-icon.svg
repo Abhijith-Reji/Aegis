@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aegis">
+  <path d="M32 5 55 13.5V30C55 44 46 53.5 32 59 18 53.5 9 44 9 30V13.5Z"
+        fill="#059669" stroke="#059669" stroke-width="4" stroke-linejoin="round"/>
+  <path fill="#FFFFFF" d="M27 13h10v10H27zM15 25h10v10H15zM27 25h10v10H27zM27 37h10v10H27z"/>
+  <path fill="#A7F3D0" d="M39 25h10v10H39z"/>
+</svg>
