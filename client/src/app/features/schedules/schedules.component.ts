@@ -2,11 +2,14 @@ import {
   Component,
   ChangeDetectionStrategy,
   OnInit,
+  computed,
   inject,
   input,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Select } from 'primeng/select';
+import { DatePicker } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { ApiClient } from '../../core/services/api-client.service';
 import { AuthService, extractApiError } from '../../core/auth/auth.service';
@@ -16,52 +19,65 @@ import type {
   HolidayBlock,
   ScheduleRule,
 } from '../../core/models/api.models';
-import { formatReadableDate, todayInTimezone } from '../../core/utils/format';
+import {
+  formatReadableDate,
+  parseIsoDate,
+  parseTimeHHmm,
+  toIsoDate,
+  toTimeHHmm,
+  todayInTimezone,
+} from '../../core/utils/format';
 
 const ALL_DAYS: DayOfWeek[] = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
 interface EditableDayRow {
   dayOfWeek: DayOfWeek;
   isActive: boolean;
-  startTime: string;
-  endTime: string;
-  breakStartTime: string;
-  breakEndTime: string;
+  startTime: Date | null;
+  endTime: Date | null;
+  breakStartTime: Date | null;
+  breakEndTime: Date | null;
 }
 
 @Component({
   selector: 'app-schedules',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, Select, DatePicker],
   template: `
     <div class="aegis-page">
       <!-- Doctor Selector Bar -->
       <section class="aegis-filter-bar selector-bar">
-        <label class="aegis-field" style="flex:1;min-width:240px;max-width:420px">
-          <span class="aegis-field-label">Select Doctor</span>
-          <select class="aegis-select" [(ngModel)]="selectedDoctorId" (ngModelChange)="onDoctorChange()">
-            @for (doc of doctors(); track doc.id) {
-              <option [value]="doc.id">
-                {{ doc.name }} — {{ doc.specialty }} ({{ doc.intervalMinutes }}m slot)
-              </option>
-            }
-          </select>
-        </label>
+        <div class="aegis-field selector-doctor">
+          <label class="aegis-field-label" for="schedule-doctor">Select Doctor</label>
+          <p-select
+            inputId="schedule-doctor"
+            [options]="doctorOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="selectedDoctorId"
+            (ngModelChange)="onDoctorChange()"
+            [checkmark]="true"
+            appendTo="body"
+            placeholder="Select doctor..."
+          />
+        </div>
 
-        <span class="status-badge badge-completed mono">
-          <i class="pi pi-globe" aria-hidden="true"></i>
-          {{ auth.clinicSettings().clinicTimezone }}
-        </span>
+        <div class="selector-actions">
+          <span class="status-badge badge-completed mono tz-chip">
+            <i class="pi pi-globe" aria-hidden="true"></i>
+            {{ auth.clinicSettings().clinicTimezone }}
+          </span>
 
-        <button
-          type="button"
-          class="aegis-btn aegis-btn-primary"
-          [disabled]="savingSchedule() || !selectedDoctorId"
-          (click)="saveSchedule()"
-        >
-          <i class="pi pi-save" aria-hidden="true"></i>
-          <span>{{ savingSchedule() ? 'Saving...' : 'Save Weekly Schedule' }}</span>
-        </button>
+          <button
+            type="button"
+            class="aegis-btn aegis-btn-primary"
+            [disabled]="savingSchedule() || !selectedDoctorId"
+            (click)="saveSchedule()"
+          >
+            <i class="pi pi-save" aria-hidden="true"></i>
+            <span>{{ savingSchedule() ? 'Saving...' : 'Save Weekly Schedule' }}</span>
+          </button>
+        </div>
       </section>
 
       <!-- Weekly Recurring Schedule Table -->
@@ -101,16 +117,82 @@ interface EditableDayRow {
                     </label>
                   </td>
                   <td>
-                    <input class="aegis-input time-input mono" type="time" [(ngModel)]="row.startTime" [disabled]="!row.isActive" />
+                    <p-datepicker
+                      [(ngModel)]="row.startTime"
+                      [disabled]="!row.isActive"
+                      [timeOnly]="true"
+                      hourFormat="12"
+                      [stepMinute]="5"
+                      [showIcon]="true"
+                      iconDisplay="input"
+                      [readonlyInput]="true"
+                      appendTo="body"
+                      styleClass="aegis-time-dp"
+                      placeholder="--:--"
+                    >
+                      <ng-template #inputicon let-clickCallBack="clickCallBack">
+                        <i class="pi pi-clock p-datepicker-input-icon" (click)="clickCallBack($event)" aria-hidden="true"></i>
+                      </ng-template>
+                    </p-datepicker>
                   </td>
                   <td>
-                    <input class="aegis-input time-input mono" type="time" [(ngModel)]="row.endTime" [disabled]="!row.isActive" />
+                    <p-datepicker
+                      [(ngModel)]="row.endTime"
+                      [disabled]="!row.isActive"
+                      [timeOnly]="true"
+                      hourFormat="12"
+                      [stepMinute]="5"
+                      [showIcon]="true"
+                      iconDisplay="input"
+                      [readonlyInput]="true"
+                      appendTo="body"
+                      styleClass="aegis-time-dp"
+                      placeholder="--:--"
+                    >
+                      <ng-template #inputicon let-clickCallBack="clickCallBack">
+                        <i class="pi pi-clock p-datepicker-input-icon" (click)="clickCallBack($event)" aria-hidden="true"></i>
+                      </ng-template>
+                    </p-datepicker>
                   </td>
                   <td>
-                    <input class="aegis-input time-input mono" type="time" [(ngModel)]="row.breakStartTime" [disabled]="!row.isActive" />
+                    <p-datepicker
+                      [(ngModel)]="row.breakStartTime"
+                      [disabled]="!row.isActive"
+                      [timeOnly]="true"
+                      hourFormat="12"
+                      [stepMinute]="5"
+                      [showIcon]="true"
+                      iconDisplay="input"
+                      [showClear]="true"
+                      [readonlyInput]="true"
+                      appendTo="body"
+                      styleClass="aegis-time-dp"
+                      placeholder="None"
+                    >
+                      <ng-template #inputicon let-clickCallBack="clickCallBack">
+                        <i class="pi pi-clock p-datepicker-input-icon" (click)="clickCallBack($event)" aria-hidden="true"></i>
+                      </ng-template>
+                    </p-datepicker>
                   </td>
                   <td>
-                    <input class="aegis-input time-input mono" type="time" [(ngModel)]="row.breakEndTime" [disabled]="!row.isActive" />
+                    <p-datepicker
+                      [(ngModel)]="row.breakEndTime"
+                      [disabled]="!row.isActive"
+                      [timeOnly]="true"
+                      hourFormat="12"
+                      [stepMinute]="5"
+                      [showIcon]="true"
+                      iconDisplay="input"
+                      [showClear]="true"
+                      [readonlyInput]="true"
+                      appendTo="body"
+                      styleClass="aegis-time-dp"
+                      placeholder="None"
+                    >
+                      <ng-template #inputicon let-clickCallBack="clickCallBack">
+                        <i class="pi pi-clock p-datepicker-input-icon" (click)="clickCallBack($event)" aria-hidden="true"></i>
+                      </ng-template>
+                    </p-datepicker>
                   </td>
                   <td class="mono" style="text-align:right;font-weight:600;color:var(--primary-soft-text)">
                     {{ estimateTokens(row) }} tokens
@@ -134,17 +216,33 @@ interface EditableDayRow {
         </div>
 
         <form class="holiday-form" (ngSubmit)="addHoliday()">
-          <label class="aegis-field">
-            <span class="aegis-field-label">Scope</span>
-            <select class="aegis-select" name="scope" [(ngModel)]="newHolidayScope">
-              <option value="doctor">Doctor Leave</option>
-              <option value="clinic">Clinic Holiday</option>
-            </select>
-          </label>
-          <label class="aegis-field">
-            <span class="aegis-field-label">Blocked Date</span>
-            <input class="aegis-input mono" type="date" name="blockedDate" [(ngModel)]="newHolidayDate" required />
-          </label>
+          <div class="aegis-field" style="min-width:170px">
+            <label class="aegis-field-label" for="holiday-scope">Scope</label>
+            <p-select
+              inputId="holiday-scope"
+              name="scope"
+              [options]="holidayScopeOptions"
+              optionLabel="label"
+              optionValue="value"
+              [(ngModel)]="newHolidayScope"
+              [checkmark]="true"
+              appendTo="body"
+            />
+          </div>
+          <div class="aegis-field" style="min-width:175px">
+            <label class="aegis-field-label" for="holiday-date">Blocked Date</label>
+            <p-datepicker
+              inputId="holiday-date"
+              name="blockedDate"
+              [(ngModel)]="newHolidayDateObj"
+              [minDate]="minHolidayDate"
+              dateFormat="dd-mm-yy"
+              [showIcon]="true"
+              iconDisplay="input"
+              appendTo="body"
+              styleClass="mono"
+            />
+          </div>
           <label class="aegis-field" style="flex:1;min-width:200px">
             <span class="aegis-field-label">Reason</span>
             <input class="aegis-input" name="reason" [(ngModel)]="newHolidayReason" placeholder="e.g. Conference leave or National holiday" required />
@@ -187,6 +285,25 @@ interface EditableDayRow {
     .selector-bar {
       justify-content: space-between;
       align-items: flex-end;
+      gap: 1rem;
+    }
+    .selector-doctor {
+      flex: 1 1 280px;
+      min-width: 240px;
+      max-width: 440px;
+    }
+    .selector-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    .tz-chip {
+      min-height: 40px;
+      padding: 0 0.85rem;
+      border-radius: 8px;
+      font-size: 12px;
     }
     .card-head {
       padding: 1.15rem 1.25rem;
@@ -198,14 +315,8 @@ interface EditableDayRow {
     }
     .schedules-table th,
     .schedules-table td {
-      padding-left: 0.6rem;
-      padding-right: 0.6rem;
-    }
-    .time-input {
-      width: 106px;
-      min-height: 34px;
-      padding: 0.3rem 0.45rem;
-      font-size: 12.5px;
+      padding-left: 0.55rem;
+      padding-right: 0.55rem;
     }
     .toggle-chip {
       display: inline-flex;
@@ -269,6 +380,16 @@ export class SchedulesComponent implements OnInit {
   readonly doctorId = input<string>();
 
   readonly doctors = signal<Doctor[]>([]);
+  readonly doctorOptions = computed(() =>
+    this.doctors().map((d) => ({
+      label: `${d.name} — ${d.specialty} (${d.intervalMinutes}m slot)`,
+      value: d.id,
+    })),
+  );
+  readonly holidayScopeOptions: Array<{ label: string; value: 'clinic' | 'doctor' }> = [
+    { label: 'Doctor Leave', value: 'doctor' },
+    { label: 'Clinic Holiday', value: 'clinic' },
+  ];
   readonly dayRows = signal<EditableDayRow[]>(this.defaultWeek());
   readonly holidays = signal<HolidayBlock[]>([]);
   readonly savingSchedule = signal(false);
@@ -276,11 +397,14 @@ export class SchedulesComponent implements OnInit {
 
   selectedDoctorId = '';
   newHolidayScope: 'clinic' | 'doctor' = 'doctor';
-  newHolidayDate = '';
+  newHolidayDateObj: Date | null = null;
+  minHolidayDate: Date = new Date();
   newHolidayReason = '';
 
   async ngOnInit(): Promise<void> {
-    this.newHolidayDate = todayInTimezone(this.auth.clinicSettings().clinicTimezone);
+    const today = parseIsoDate(todayInTimezone(this.auth.clinicSettings().clinicTimezone)) ?? new Date();
+    this.minHolidayDate = today;
+    this.newHolidayDateObj = today;
     try {
       const res = await this.api.get<{ items: Doctor[] }>('/doctors');
       this.doctors.set(res.items);
@@ -298,10 +422,10 @@ export class SchedulesComponent implements OnInit {
     return ALL_DAYS.map((day) => ({
       dayOfWeek: day,
       isActive: day !== 'SUN',
-      startTime: '09:00',
-      endTime: day === 'SAT' ? '13:00' : '17:00',
-      breakStartTime: day === 'SAT' || day === 'SUN' ? '' : '13:00',
-      breakEndTime: day === 'SAT' || day === 'SUN' ? '' : '14:00',
+      startTime: parseTimeHHmm('09:00'),
+      endTime: parseTimeHHmm(day === 'SAT' ? '13:00' : '17:00'),
+      breakStartTime: day === 'SAT' || day === 'SUN' ? null : parseTimeHHmm('13:00'),
+      breakEndTime: day === 'SAT' || day === 'SUN' ? null : parseTimeHHmm('14:00'),
     }));
   }
 
@@ -310,7 +434,9 @@ export class SchedulesComponent implements OnInit {
   }
 
   estimateTokens(row: EditableDayRow): number {
-    if (!row.isActive || !row.startTime || !row.endTime) return 0;
+    const startStr = toTimeHHmm(row.startTime);
+    const endStr = toTimeHHmm(row.endTime);
+    if (!row.isActive || !startStr || !endStr) return 0;
     const doc = this.doctors().find((d) => d.id === this.selectedDoctorId);
     const interval = doc?.intervalMinutes ?? 15;
     const cap = doc?.maxTokensPerSession ?? 24;
@@ -318,10 +444,12 @@ export class SchedulesComponent implements OnInit {
       const [h, m] = t.split(':').map(Number);
       return (h ?? 0) * 60 + (m ?? 0);
     };
-    const start = toMins(row.startTime);
-    const end = toMins(row.endTime);
-    const bs = row.breakStartTime ? toMins(row.breakStartTime) : null;
-    const be = row.breakEndTime ? toMins(row.breakEndTime) : null;
+    const start = toMins(startStr);
+    const end = toMins(endStr);
+    const bsStr = toTimeHHmm(row.breakStartTime);
+    const beStr = toTimeHHmm(row.breakEndTime);
+    const bs = bsStr ? toMins(bsStr) : null;
+    const be = beStr ? toMins(beStr) : null;
     let cursor = start;
     let count = 0;
     while (cursor + interval <= end && count < cap) {
@@ -350,19 +478,19 @@ export class SchedulesComponent implements OnInit {
             return {
               dayOfWeek: day,
               isActive: existing.isActive,
-              startTime: existing.startTime.slice(0, 5),
-              endTime: existing.endTime.slice(0, 5),
-              breakStartTime: existing.breakStartTime ? existing.breakStartTime.slice(0, 5) : '',
-              breakEndTime: existing.breakEndTime ? existing.breakEndTime.slice(0, 5) : '',
+              startTime: parseTimeHHmm(existing.startTime.slice(0, 5)),
+              endTime: parseTimeHHmm(existing.endTime.slice(0, 5)),
+              breakStartTime: existing.breakStartTime ? parseTimeHHmm(existing.breakStartTime.slice(0, 5)) : null,
+              breakEndTime: existing.breakEndTime ? parseTimeHHmm(existing.breakEndTime.slice(0, 5)) : null,
             };
           }
           return {
             dayOfWeek: day,
             isActive: false,
-            startTime: '09:00',
-            endTime: '17:00',
-            breakStartTime: '',
-            breakEndTime: '',
+            startTime: parseTimeHHmm('09:00'),
+            endTime: parseTimeHHmm('17:00'),
+            breakStartTime: null,
+            breakEndTime: null,
           };
         }),
       );
@@ -380,10 +508,10 @@ export class SchedulesComponent implements OnInit {
         days: this.dayRows().map((r) => ({
           dayOfWeek: r.dayOfWeek,
           isActive: r.isActive,
-          startTime: r.startTime,
-          endTime: r.endTime,
-          breakStartTime: r.breakStartTime || null,
-          breakEndTime: r.breakEndTime || null,
+          startTime: toTimeHHmm(r.startTime) || '09:00',
+          endTime: toTimeHHmm(r.endTime) || '17:00',
+          breakStartTime: toTimeHHmm(r.breakStartTime) || null,
+          breakEndTime: toTimeHHmm(r.breakEndTime) || null,
         })),
       });
       this.toast.add({ severity: 'success', summary: 'Saved', detail: 'Weekly schedule updated.' });
@@ -395,13 +523,14 @@ export class SchedulesComponent implements OnInit {
   }
 
   async addHoliday(): Promise<void> {
-    if (!this.newHolidayDate || !this.newHolidayReason.trim()) return;
+    const blockedDate = toIsoDate(this.newHolidayDateObj);
+    if (!blockedDate || !this.newHolidayReason.trim()) return;
     this.addingHoliday.set(true);
     try {
       await this.api.post('/schedules/holidays', {
         scope: this.newHolidayScope,
         doctorId: this.newHolidayScope === 'doctor' ? this.selectedDoctorId : null,
-        blockedDate: this.newHolidayDate,
+        blockedDate,
         reason: this.newHolidayReason.trim(),
       });
       this.newHolidayReason = '';

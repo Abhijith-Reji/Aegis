@@ -27,6 +27,18 @@
 
 > **No dummy UI data:** Dashboards, token grids, queue lanes, schedules, and audit logs are backed directly by PostgreSQL via Drizzle ORM migrations and an explicit, idempotent seed script.
 
+## Screenshots
+
+*Captured from the running app at `1280×800` using local seeded demo data (`node scripts/db-seed.mjs`).*
+
+| Admin Dashboard (Dark) | Admin Dashboard (Light) |
+| :---: | :---: |
+| ![Admin Dashboard in Dark mode](docs/screenshots/dashboard-dark.png) | ![Admin Dashboard in Light mode](docs/screenshots/dashboard-light.png) |
+| **Token Booking Grid (`/book`)** | **Appointments Queue (`/appointments`)** |
+| ![Movie-ticket-style token booking grid](docs/screenshots/booking-tokens.png) | ![Filterable clinic token queue and bookings table](docs/screenshots/appointments.png) |
+| **Weekly Schedules & Holidays (`/schedules`)** | **Patient Portal Dashboard** |
+| ![Weekly recurring schedule manager](docs/screenshots/schedules.png) | ![Patient portal upcoming token and visit history](docs/screenshots/patient-portal.png) |
+
 ## Key Features (Phase 1)
 
 - **Role-Based Auth & Patient Self-Registration**
@@ -157,6 +169,7 @@ Aegis/
 │   ├── drizzle/            # Tracked SQL migrations & snapshots
 │   └── src/                # Config, DB schema/seed, middleware, modules, utils
 ├── docs/                   # PRD.md, DEVELOPER_SETUP.md, OPERATIONS.md
+│   └── screenshots/        # Curated UI screenshots used in this README
 ├── scripts/                # Cross-platform Docker & DB helper scripts (.mjs)
 ├── docker-compose.yml      # Full containerized stack (:8080)
 ├── docker-compose.dev.yml  # Hot-reload development override (:4200 / :3000)

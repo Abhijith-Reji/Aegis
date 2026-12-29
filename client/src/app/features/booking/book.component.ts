@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Select } from 'primeng/select';
+import { DatePicker } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { ApiClient } from '../../core/services/api-client.service';
 import { AuthService, extractApiError } from '../../core/auth/auth.service';
@@ -20,55 +22,76 @@ import type {
   SlotAlternative,
   SlotItem,
 } from '../../core/models/api.models';
-import { formatReadableDate, todayInTimezone } from '../../core/utils/format';
+import {
+  formatReadableDate,
+  parseIsoDate,
+  toIsoDate,
+  todayInTimezone,
+} from '../../core/utils/format';
 
 @Component({
   selector: 'app-book',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, Select, DatePicker],
   template: `
     <div class="aegis-page">
       <!-- Top Selector Bar -->
       <section class="selector-card aegis-card">
-        <label class="aegis-field">
-          <span class="aegis-field-label">Clinician</span>
-          <select class="aegis-select" [(ngModel)]="selectedDoctorId" (ngModelChange)="loadSlots()">
-            @for (doc of doctors(); track doc.id) {
-              <option [value]="doc.id">
-                {{ doc.name }} • {{ doc.specialty }}
-              </option>
-            }
-          </select>
+        <div class="aegis-field">
+          <label class="aegis-field-label" for="book-doctor">Clinician</label>
+          <p-select
+            inputId="book-doctor"
+            [options]="doctorOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="selectedDoctorId"
+            (ngModelChange)="loadSlots()"
+            [checkmark]="true"
+            appendTo="body"
+            placeholder="Select clinician..."
+          />
           @if (activeDoctor(); as doc) {
             <span class="field-hint">{{ doc.qualifications || doc.specialty }} • {{ doc.roomNumber || 'Clinic Room' }} • {{ doc.intervalMinutes }} min slots</span>
           }
-        </label>
+        </div>
 
-        <label class="aegis-field">
-          <span class="aegis-field-label">Appointment Date</span>
-          <input
-            class="aegis-input mono"
-            type="date"
-            [(ngModel)]="selectedDate"
-            [min]="minDate()"
-            (ngModelChange)="loadSlots()"
+        <div class="aegis-field">
+          <label class="aegis-field-label" for="book-date">Appointment Date</label>
+          <p-datepicker
+            inputId="book-date"
+            [(ngModel)]="selectedDateObj"
+            [minDate]="minDateObj()"
+            [maxDate]="maxDateObj()"
+            dateFormat="dd-mm-yy"
+            [showIcon]="true"
+            iconDisplay="input"
+            [readonlyInput]="true"
+            appendTo="body"
+            styleClass="mono"
+            (ngModelChange)="onDateChange($event)"
           />
           <span class="field-hint">
             {{ auth.clinicSettings().maxAdvanceBookingDays }}-day window • {{ auth.clinicSettings().clinicTimezone }}
           </span>
-        </label>
+        </div>
 
         @if (auth.isStaffOrAdmin()) {
-          <label class="aegis-field">
-            <span class="aegis-field-label">Patient (Staff Booking)</span>
-            <select class="aegis-select" [(ngModel)]="selectedPatientId">
-              <option value="">Select patient...</option>
-              @for (p of patients(); track p.id) {
-                <option [value]="p.id">{{ p.fullName }} • {{ p.mrn }}</option>
-              }
-            </select>
+          <div class="aegis-field">
+            <label class="aegis-field-label" for="book-patient">Patient (Staff Booking)</label>
+            <p-select
+              inputId="book-patient"
+              [options]="patientOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [(ngModel)]="selectedPatientId"
+              [filter]="true"
+              filterPlaceholder="Search patient or MRN..."
+              [checkmark]="true"
+              appendTo="body"
+              placeholder="Select patient..."
+            />
             <span class="field-hint">Assign walk-in or phone booking</span>
-          </label>
+          </div>
         }
       </section>
 
@@ -566,6 +589,19 @@ export class BookComponent implements OnInit {
 
   readonly doctors = signal<Doctor[]>([]);
   readonly patients = signal<Patient[]>([]);
+  readonly doctorOptions = computed(() =>
+    this.doctors().map((d) => ({
+      label: `${d.name} • ${d.specialty}`,
+      value: d.id,
+    })),
+  );
+  readonly patientOptions = computed(() => [
+    { label: 'Select patient...', value: '' },
+    ...this.patients().map((p) => ({
+      label: `${p.fullName} • ${p.mrn}`,
+      value: p.id,
+    })),
+  ]);
   readonly slotData = signal<DoctorSlotsResponse | null>(null);
   readonly loadingSlots = signal(false);
   readonly booking = signal(false);
@@ -574,9 +610,16 @@ export class BookComponent implements OnInit {
   readonly minDate = computed(() =>
     todayInTimezone(this.auth.clinicSettings().clinicTimezone),
   );
+  readonly minDateObj = computed(() => parseIsoDate(this.minDate()) ?? new Date());
+  readonly maxDateObj = computed(() => {
+    const start = this.minDateObj();
+    const days = Math.max(1, this.auth.clinicSettings().maxAdvanceBookingDays || 30);
+    return new Date(start.getFullYear(), start.getMonth(), start.getDate() + days);
+  });
 
   selectedDoctorId = '';
   selectedDate = '';
+  selectedDateObj: Date | null = null;
   selectedPatientId = '';
   notes = '';
 
@@ -604,6 +647,7 @@ export class BookComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.selectedDate = this.minDate();
+    this.selectedDateObj = parseIsoDate(this.selectedDate);
     try {
       const [docsRes, patsRes] = await Promise.all([
         this.api.get<{ items: Doctor[] }>('/doctors', { activeOnly: true }),
@@ -659,9 +703,17 @@ export class BookComponent implements OnInit {
     this.selectedToken.set(slot.tokenNumber);
   }
 
+  onDateChange(value: Date | null): void {
+    const iso = toIsoDate(value);
+    if (!iso) return;
+    this.selectedDate = iso;
+    void this.loadSlots();
+  }
+
   applyAlternative(alt: SlotAlternative): void {
     this.selectedDoctorId = alt.doctorId;
     this.selectedDate = alt.date;
+    this.selectedDateObj = parseIsoDate(alt.date);
     void this.loadSlots();
   }
 

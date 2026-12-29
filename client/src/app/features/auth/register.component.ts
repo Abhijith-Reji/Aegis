@@ -1,14 +1,17 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Select } from 'primeng/select';
+import { DatePicker } from 'primeng/datepicker';
 import { AuthService, extractApiError } from '../../core/auth/auth.service';
 import type { PatientGender } from '../../core/models/api.models';
 import { ThemeService } from '../../core/theme/theme.service';
+import { toIsoDate } from '../../core/utils/format';
 
 @Component({
   selector: 'app-register',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Select, DatePicker],
   template: `
     <div class="auth-layout">
       <!-- Left Patient Portal Panel -->
@@ -105,20 +108,35 @@ import { ThemeService } from '../../core/theme/theme.service';
                 <input class="aegis-input tabular-nums" type="tel" name="phone" placeholder="+91 98765 43210" [(ngModel)]="phone" required />
               </label>
 
-              <label class="aegis-field">
-                <span class="aegis-field-label">Date of Birth</span>
-                <input class="aegis-input tabular-nums" type="date" name="dob" [(ngModel)]="dob" required />
-              </label>
+              <div class="aegis-field">
+                <label class="aegis-field-label" for="reg-dob">Date of Birth</label>
+                <p-datepicker
+                  inputId="reg-dob"
+                  name="dob"
+                  [(ngModel)]="dobObj"
+                  [maxDate]="maxDobDate"
+                  dateFormat="dd-mm-yy"
+                  placeholder="dd-mm-yyyy"
+                  [showIcon]="true"
+                  iconDisplay="input"
+                  appendTo="body"
+                  styleClass="mono"
+                />
+              </div>
 
-              <label class="aegis-field">
-                <span class="aegis-field-label">Gender</span>
-                <select class="aegis-select" name="gender" [(ngModel)]="gender" required>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Non-binary / Other</option>
-                  <option value="prefer_not_to_say">Prefer not to say</option>
-                </select>
-              </label>
+              <div class="aegis-field">
+                <label class="aegis-field-label" for="reg-gender">Gender</label>
+                <p-select
+                  inputId="reg-gender"
+                  name="gender"
+                  [options]="genderOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [(ngModel)]="gender"
+                  [checkmark]="true"
+                  appendTo="body"
+                />
+              </div>
 
               <label class="aegis-field">
                 <span class="aegis-field-label">Password</span>
@@ -452,8 +470,15 @@ export class RegisterComponent {
   fullName = '';
   email = '';
   phone = '';
-  dob = '';
+  dobObj: Date | null = null;
+  readonly maxDobDate = new Date();
   gender: PatientGender = 'female';
+  readonly genderOptions: Array<{ label: string; value: PatientGender }> = [
+    { label: 'Female', value: 'female' },
+    { label: 'Male', value: 'male' },
+    { label: 'Non-binary / Other', value: 'other' },
+    { label: 'Prefer not to say', value: 'prefer_not_to_say' },
+  ];
   password = '';
   confirmPassword = '';
 
@@ -462,6 +487,11 @@ export class RegisterComponent {
 
   async submit(): Promise<void> {
     this.error.set('');
+    const dob = toIsoDate(this.dobObj);
+    if (!dob) {
+      this.error.set('Please select your date of birth.');
+      return;
+    }
     if (this.password.length < 8) {
       this.error.set('Password must be at least 8 characters.');
       return;
@@ -477,7 +507,7 @@ export class RegisterComponent {
         fullName: this.fullName.trim(),
         email: this.email.trim(),
         phone: this.phone.trim(),
-        dob: this.dob,
+        dob,
         gender: this.gender,
         password: this.password,
       });

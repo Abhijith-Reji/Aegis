@@ -6,6 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Select } from 'primeng/select';
 import { MessageService } from 'primeng/api';
 import { ApiClient } from '../../core/services/api-client.service';
 import { AuthService, extractApiError } from '../../core/auth/auth.service';
@@ -19,7 +20,7 @@ import {
 @Component({
   selector: 'app-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, Select],
   template: `
     <div class="aegis-page" style="max-width: 980px">
       <!-- Tabs -->
@@ -63,14 +64,23 @@ import {
               <span class="aegis-field-label">Clinic Name</span>
               <input class="aegis-input" name="clinicName" [(ngModel)]="clinicName" required />
             </label>
-            <label class="aegis-field">
-              <span class="aegis-field-label">Clinic Timezone (IANA)</span>
-              <select class="aegis-select mono" name="clinicTimezone" [(ngModel)]="clinicTimezone">
-                @for (tz of timezones; track tz) {
-                  <option [value]="tz">{{ tz }}</option>
-                }
-              </select>
-            </label>
+            <div class="aegis-field">
+              <label class="aegis-field-label" for="settings-timezone">Clinic Timezone (IANA)</label>
+              <p-select
+                inputId="settings-timezone"
+                name="clinicTimezone"
+                [options]="timezoneOptions"
+                optionLabel="label"
+                optionValue="value"
+                [(ngModel)]="clinicTimezone"
+                [filter]="true"
+                filterPlaceholder="Search timezone..."
+                [checkmark]="true"
+                appendTo="body"
+                styleClass="mono"
+                panelStyleClass="aegis-panel-mono"
+              />
+            </div>
           </div>
 
           <label class="aegis-field" style="max-width: 280px">
@@ -391,6 +401,7 @@ export class SettingsComponent implements OnInit {
     'America/New_York',
     'America/Los_Angeles',
   ];
+  readonly timezoneOptions = this.timezones.map((tz) => ({ label: tz, value: tz }));
 
   readonly modeOptions: Array<{
     value: ThemeMode;

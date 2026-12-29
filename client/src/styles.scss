@@ -33,6 +33,8 @@ html[data-theme='light'] {
   --border-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
 
+  scrollbar-color: #94a3b8 #f1f5f9;
+
   --text-primary: #111827;
   --text-secondary: #475569;
   --text-muted: #64748b;
@@ -88,6 +90,8 @@ html[data-theme='dark'] {
 
   --border-subtle: #2a2f3a;
   --border-strong: #373d4b;
+
+  scrollbar-color: #4b5563 #13161c;
 
   --text-primary: #f3f4f6;
   --text-secondary: #9ca3af;
@@ -566,4 +570,427 @@ html[data-density='compact'] .aegis-table tbody td {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 18px;
+}
+
+/* ---------- PrimeNG Select & Dropdown Overlay Harmonization ---------- */
+.p-select {
+  width: 100%;
+  min-height: 40px;
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--border-strong) !important;
+  background: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+  transition: border-color 120ms ease, box-shadow 120ms ease !important;
+}
+
+.p-select:not(.p-disabled):hover {
+  border-color: var(--brand-shield) !important;
+}
+
+.p-select:not(.p-disabled).p-focus {
+  border-color: var(--brand-shield) !important;
+  box-shadow: 0 0 0 3px var(--focus-ring) !important;
+}
+
+.p-select.p-disabled {
+  opacity: 0.65;
+  background: var(--bg-surface-subtle) !important;
+}
+
+.p-select .p-select-label {
+  padding: 0.5rem 0.75rem !important;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-primary) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p-select .p-select-label.p-placeholder {
+  color: var(--text-muted) !important;
+}
+
+.p-select.mono .p-select-label {
+  font-family: var(--font-mono);
+}
+
+.p-select .p-select-dropdown {
+  width: 2.25rem !important;
+  color: var(--text-secondary) !important;
+}
+
+.p-select-overlay {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-elevated) !important;
+  color: var(--text-primary) !important;
+  overflow: hidden;
+  z-index: 1200 !important;
+}
+
+.p-select-header {
+  padding: 0.6rem !important;
+  background: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+.p-select-filter {
+  width: 100% !important;
+  min-height: 36px !important;
+  padding: 0.4rem 2.25rem 0.4rem 0.75rem !important;
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--border-strong) !important;
+  background: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+}
+
+.p-select-filter::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.p-select-filter:focus {
+  border-color: var(--brand-shield) !important;
+  box-shadow: 0 0 0 3px var(--focus-ring) !important;
+}
+
+.p-select-list-container {
+  background: var(--bg-surface) !important;
+}
+
+.p-select-list {
+  padding: 0.35rem !important;
+  gap: 0.15rem !important;
+}
+
+.p-select-option {
+  padding: 0.5rem 0.7rem !important;
+  border-radius: 6px !important;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--text-primary) !important;
+  transition: background-color 100ms ease, color 100ms ease !important;
+}
+
+.p-select-option:not(.p-select-option-selected):not(.p-disabled).p-focus,
+.p-select-option:not(.p-select-option-selected):not(.p-disabled):hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.p-select-option.p-select-option-selected {
+  background: var(--primary-soft) !important;
+  color: var(--primary-soft-text) !important;
+  font-weight: 600;
+}
+
+.p-select-option.p-select-option-selected.p-focus {
+  background: var(--primary-soft) !important;
+  color: var(--primary-soft-text) !important;
+}
+
+.p-select-option-check-icon {
+  color: var(--primary-soft-text) !important;
+}
+
+.p-select-empty-message {
+  padding: 0.75rem !important;
+  font-size: 13px;
+  color: var(--text-muted) !important;
+}
+
+.p-select-overlay.aegis-panel-mono .p-select-option {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* ---------- PrimeNG DatePicker & TimePicker Harmonization ---------- */
+.p-datepicker {
+  width: 100%;
+  display: inline-flex;
+  position: relative;
+}
+
+.p-datepicker .p-datepicker-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.5rem 2.35rem 0.5rem 0.75rem !important;
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--border-strong) !important;
+  background: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: none !important;
+  transition: border-color 120ms ease, box-shadow 120ms ease !important;
+}
+
+.p-datepicker.mono .p-datepicker-input,
+.p-datepicker .p-datepicker-input.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.p-datepicker .p-datepicker-input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.p-datepicker:not(.p-disabled) .p-datepicker-input:hover {
+  border-color: var(--brand-shield) !important;
+}
+
+.p-datepicker:not(.p-disabled) .p-datepicker-input:focus {
+  border-color: var(--brand-shield) !important;
+  box-shadow: 0 0 0 3px var(--focus-ring) !important;
+  outline: none !important;
+}
+
+.p-datepicker.p-disabled .p-datepicker-input,
+.p-datepicker .p-datepicker-input:disabled {
+  opacity: 0.65;
+  background: var(--bg-surface-subtle) !important;
+  cursor: not-allowed;
+}
+
+.p-datepicker .p-datepicker-input-icon-container {
+  color: var(--text-secondary) !important;
+  right: 0.7rem !important;
+  cursor: pointer;
+}
+
+.p-datepicker .p-datepicker-clear-icon {
+  color: var(--text-muted) !important;
+  right: 2.15rem !important;
+}
+
+.p-datepicker .p-datepicker-clear-icon:hover {
+  color: var(--text-primary) !important;
+}
+
+.p-datepicker.aegis-time-dp {
+  width: 126px;
+}
+
+.p-datepicker.aegis-time-dp .p-datepicker-input {
+  min-height: 36px;
+  padding: 0.35rem 1.95rem 0.35rem 0.55rem !important;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.p-datepicker.aegis-time-dp .p-datepicker-input-icon-container {
+  right: 0.55rem !important;
+}
+
+.p-datepicker.aegis-time-dp .p-datepicker-input-icon {
+  font-size: 12.5px;
+}
+
+.p-datepicker.aegis-time-dp .p-datepicker-clear-icon {
+  right: 1.75rem !important;
+  width: 12px;
+  height: 12px;
+}
+
+.p-datepicker-panel {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-elevated) !important;
+  color: var(--text-primary) !important;
+  padding: 0.75rem !important;
+  z-index: 1200 !important;
+}
+
+.p-datepicker-header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  padding: 0 0 0.6rem 0 !important;
+  margin-bottom: 0.45rem !important;
+  color: var(--text-primary) !important;
+}
+
+.p-datepicker-title {
+  gap: 0.35rem;
+}
+
+.p-datepicker-select-month,
+.p-datepicker-select-year,
+.p-datepicker-prev-button,
+.p-datepicker-next-button {
+  color: var(--text-primary) !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.p-datepicker-select-month:hover,
+.p-datepicker-select-year:hover,
+.p-datepicker-prev-button:hover,
+.p-datepicker-next-button:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.p-datepicker-weekday {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+}
+
+.p-datepicker-day,
+.p-datepicker-month,
+.p-datepicker-year {
+  border-radius: 8px !important;
+  color: var(--text-primary) !important;
+  font-size: 13px !important;
+  transition: background-color 100ms ease, color 100ms ease !important;
+}
+
+.p-datepicker-day:not(.p-datepicker-day-selected):not(.p-disabled):hover,
+.p-datepicker-month:not(.p-datepicker-month-selected):not(.p-disabled):hover,
+.p-datepicker-year:not(.p-datepicker-year-selected):not(.p-disabled):hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.p-datepicker-today > .p-datepicker-day:not(.p-datepicker-day-selected) {
+  background: var(--primary-soft) !important;
+  color: var(--primary-soft-text) !important;
+  border: 1px solid var(--primary-soft-border) !important;
+  font-weight: 600 !important;
+}
+
+.p-datepicker-day.p-datepicker-day-selected,
+.p-datepicker-month.p-datepicker-month-selected,
+.p-datepicker-year.p-datepicker-year-selected {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.p-datepicker-other-month > .p-datepicker-day {
+  color: var(--text-muted) !important;
+  opacity: 0.55;
+}
+
+.p-datepicker-day.p-disabled {
+  color: var(--text-muted) !important;
+  opacity: 0.35;
+}
+
+.p-datepicker-time-picker {
+  border-top: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  gap: 0.35rem !important;
+  padding-top: 0.5rem !important;
+}
+
+.p-datepicker-panel.p-datepicker-timeonly {
+  min-width: 196px;
+}
+
+.p-datepicker-panel.p-datepicker-timeonly .p-datepicker-time-picker {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.p-datepicker-hour-picker,
+.p-datepicker-minute-picker,
+.p-datepicker-ampm-picker,
+.p-datepicker-separator {
+  font-family: var(--font-mono) !important;
+  font-weight: 600 !important;
+  color: var(--text-primary) !important;
+}
+
+.p-datepicker-increment-button,
+.p-datepicker-decrement-button {
+  color: var(--text-secondary) !important;
+  border-radius: 6px !important;
+}
+
+.p-datepicker-increment-button:hover,
+.p-datepicker-decrement-button:hover {
+  background: var(--bg-hover) !important;
+  color: var(--primary-soft-text) !important;
+}
+
+.p-datepicker-buttonbar {
+  border-top: 1px solid var(--border-subtle) !important;
+  padding: 0.55rem 0 0 0 !important;
+  margin-top: 0.45rem !important;
+}
+
+.p-datepicker-today-button,
+.p-datepicker-clear-button {
+  color: var(--primary-soft-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0.3rem 0.6rem !important;
+}
+
+.p-datepicker-today-button:hover,
+.p-datepicker-clear-button:hover {
+  background: var(--primary-soft) !important;
+}
+
+/* Native <select class="aegis-select"> customizable fallback (Chromium 135+/Edge/Safari 27+) */
+@supports (appearance: base-select) {
+  .aegis-select,
+  .aegis-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .aegis-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 0.75rem;
+  }
+
+  .aegis-select::picker-icon {
+    color: var(--text-secondary);
+  }
+
+  .aegis-select::picker(select) {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-elevated);
+    padding: 0.35rem;
+    color: var(--text-primary);
+  }
+
+  .aegis-select option {
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    color: var(--text-primary);
+    background: transparent;
+  }
+
+  .aegis-select option:hover,
+  .aegis-select option:focus {
+    background: var(--bg-hover);
+  }
+
+  .aegis-select option:checked {
+    background: var(--primary-soft);
+    color: var(--primary-soft-text);
+    font-weight: 600;
+  }
+
+  .aegis-select option::checkmark {
+    color: var(--primary-soft-text);
+  }
 }

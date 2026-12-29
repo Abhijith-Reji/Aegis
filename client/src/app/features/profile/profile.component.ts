@@ -6,15 +6,18 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Select } from 'primeng/select';
+import { DatePicker } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { ApiClient } from '../../core/services/api-client.service';
 import { extractApiError } from '../../core/auth/auth.service';
 import type { Patient, PatientGender } from '../../core/models/api.models';
+import { parseIsoDate, toIsoDate } from '../../core/utils/format';
 
 @Component({
   selector: 'app-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, Select, DatePicker],
   template: `
     <div class="aegis-page" style="max-width: 920px">
       @if (loading()) {
@@ -33,29 +36,48 @@ import type { Patient, PatientGender } from '../../core/models/api.models';
                 <span class="aegis-field-label">Full Name</span>
                 <input class="aegis-input" name="fullName" [(ngModel)]="form.fullName" required />
               </label>
-              <label class="aegis-field">
-                <span class="aegis-field-label">Date of Birth</span>
-                <input class="aegis-input mono" type="date" name="dob" [(ngModel)]="form.dob" />
-              </label>
-              <label class="aegis-field">
-                <span class="aegis-field-label">Gender</span>
-                <select class="aegis-select" name="gender" [(ngModel)]="form.gender">
-                  <option value="">Unspecified</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Other</option>
-                  <option value="prefer_not_to_say">Prefer not to say</option>
-                </select>
-              </label>
-              <label class="aegis-field">
-                <span class="aegis-field-label">Blood Group</span>
-                <select class="aegis-select" name="bloodGroup" [(ngModel)]="form.bloodGroup">
-                  <option value="">Unspecified</option>
-                  @for (bg of bloodGroups; track bg) {
-                    <option [value]="bg">{{ bg }}</option>
-                  }
-                </select>
-              </label>
+              <div class="aegis-field">
+                <label class="aegis-field-label" for="profile-dob">Date of Birth</label>
+                <p-datepicker
+                  inputId="profile-dob"
+                  name="dob"
+                  [(ngModel)]="dobObj"
+                  [maxDate]="maxDobDate"
+                  dateFormat="dd-mm-yy"
+                  placeholder="dd-mm-yyyy"
+                  [showIcon]="true"
+                  iconDisplay="input"
+                  [showClear]="true"
+                  appendTo="body"
+                  styleClass="mono"
+                />
+              </div>
+              <div class="aegis-field">
+                <label class="aegis-field-label" for="profile-gender">Gender</label>
+                <p-select
+                  inputId="profile-gender"
+                  name="gender"
+                  [options]="genderOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [(ngModel)]="form.gender"
+                  [checkmark]="true"
+                  appendTo="body"
+                />
+              </div>
+              <div class="aegis-field">
+                <label class="aegis-field-label" for="profile-blood-group">Blood Group</label>
+                <p-select
+                  inputId="profile-blood-group"
+                  name="bloodGroup"
+                  [options]="bloodGroupOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [(ngModel)]="form.bloodGroup"
+                  [checkmark]="true"
+                  appendTo="body"
+                />
+              </div>
             </div>
           </section>
 
@@ -167,10 +189,23 @@ export class ProfileComponent implements OnInit {
   private readonly toast = inject(MessageService);
 
   readonly bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+  readonly bloodGroupOptions = [
+    { label: 'Unspecified', value: '' },
+    ...this.bloodGroups.map((bg) => ({ label: bg, value: bg })),
+  ];
+  readonly genderOptions: Array<{ label: string; value: PatientGender | '' }> = [
+    { label: 'Unspecified', value: '' },
+    { label: 'Female', value: 'female' },
+    { label: 'Male', value: 'male' },
+    { label: 'Other', value: 'other' },
+    { label: 'Prefer not to say', value: 'prefer_not_to_say' },
+  ];
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly mrn = signal('');
   readonly email = signal('');
+  dobObj: Date | null = null;
+  readonly maxDobDate = new Date();
 
   form = {
     fullName: '',
@@ -195,6 +230,7 @@ export class ProfileComponent implements OnInit {
       const p = await this.api.get<Patient>('/patients/me');
       this.mrn.set(p.mrn);
       this.email.set(p.email ?? '');
+      this.dobObj = parseIsoDate(p.dob);
       this.form = {
         fullName: p.fullName,
         phone: p.phone,
@@ -220,7 +256,7 @@ export class ProfileComponent implements OnInit {
       await this.api.put('/patients/me', {
         fullName: this.form.fullName.trim(),
         phone: this.form.phone.trim(),
-        dob: this.form.dob || null,
+        dob: toIsoDate(this.dobObj) || null,
         gender: this.form.gender || null,
         bloodGroup: this.form.bloodGroup || null,
         address: this.form.address.trim() || null,

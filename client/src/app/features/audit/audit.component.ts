@@ -6,16 +6,18 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Select } from 'primeng/select';
+import { DatePicker } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { ApiClient } from '../../core/services/api-client.service';
 import { AuthService, extractApiError } from '../../core/auth/auth.service';
 import type { AuditLogRecord, PagedResponse } from '../../core/models/api.models';
-import { formatTimestampInTz } from '../../core/utils/format';
+import { formatTimestampInTz, toIsoDate } from '../../core/utils/format';
 
 @Component({
   selector: 'app-audit',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, Select, DatePicker],
   template: `
     <div class="aegis-page">
       <div class="privacy-pill">
@@ -24,23 +26,43 @@ import { formatTimestampInTz } from '../../core/utils/format';
       </div>
 
       <section class="aegis-filter-bar">
-        <label class="aegis-field" style="min-width:210px">
-          <span class="aegis-field-label">Action Type</span>
-          <select class="aegis-select" [(ngModel)]="actionFilter" (ngModelChange)="reload(1)">
-            <option value="">All Actions</option>
-            @for (a of actionOptions; track a) {
-              <option [value]="a">{{ a }}</option>
-            }
-          </select>
-        </label>
+        <div class="aegis-field" style="min-width:230px">
+          <label class="aegis-field-label" for="audit-action-filter">Action Type</label>
+          <p-select
+            inputId="audit-action-filter"
+            [options]="actionFilterOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="actionFilter"
+            (ngModelChange)="reload(1)"
+            [filter]="true"
+            filterPlaceholder="Search actions..."
+            [checkmark]="true"
+            appendTo="body"
+            panelStyleClass="aegis-panel-mono"
+            styleClass="mono"
+          />
+        </div>
         <label class="aegis-field" style="flex:1;min-width:220px">
           <span class="aegis-field-label">Search Actor or Summary</span>
           <input class="aegis-input" placeholder="Search actor name or summary..." [(ngModel)]="search" (keyup.enter)="reload(1)" />
         </label>
-        <label class="aegis-field">
-          <span class="aegis-field-label">From Date</span>
-          <input class="aegis-input mono" type="date" [(ngModel)]="fromDate" (ngModelChange)="reload(1)" />
-        </label>
+        <div class="aegis-field" style="min-width:175px">
+          <label class="aegis-field-label" for="audit-from-date">From Date</label>
+          <p-datepicker
+            inputId="audit-from-date"
+            [(ngModel)]="fromDateObj"
+            (ngModelChange)="reload(1)"
+            dateFormat="dd-mm-yy"
+            placeholder="Any date"
+            [showIcon]="true"
+            iconDisplay="input"
+            [showClear]="true"
+            [showButtonBar]="true"
+            appendTo="body"
+            styleClass="mono"
+          />
+        </div>
         <button type="button" class="aegis-btn aegis-btn-secondary" (click)="reset()">Reset</button>
       </section>
 
@@ -136,6 +158,10 @@ export class AuditComponent implements OnInit {
     'PATIENT_UPDATED',
     'SETTINGS_UPDATED',
   ];
+  readonly actionFilterOptions = [
+    { label: 'All Actions', value: '' },
+    ...this.actionOptions.map((a) => ({ label: a, value: a })),
+  ];
 
   readonly items = signal<AuditLogRecord[]>([]);
   readonly total = signal(0);
@@ -145,7 +171,7 @@ export class AuditComponent implements OnInit {
 
   actionFilter = '';
   search = '';
-  fromDate = '';
+  fromDateObj: Date | null = null;
 
   ngOnInit(): void {
     void this.reload(1);
@@ -166,7 +192,7 @@ export class AuditComponent implements OnInit {
   reset(): void {
     this.actionFilter = '';
     this.search = '';
-    this.fromDate = '';
+    this.fromDateObj = null;
     void this.reload(1);
   }
 
@@ -176,7 +202,7 @@ export class AuditComponent implements OnInit {
       const res = await this.api.get<PagedResponse<AuditLogRecord>>('/audit-logs', {
         action: this.actionFilter || undefined,
         search: this.search.trim() || undefined,
-        fromDate: this.fromDate || undefined,
+        fromDate: toIsoDate(this.fromDateObj) || undefined,
         page,
         pageSize: this.pageSize,
       });

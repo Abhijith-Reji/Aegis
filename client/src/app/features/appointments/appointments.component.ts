@@ -2,11 +2,14 @@ import {
   Component,
   ChangeDetectionStrategy,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Select } from 'primeng/select';
+import { DatePicker } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { ApiClient } from '../../core/services/api-client.service';
 import { AuthService, extractApiError } from '../../core/auth/auth.service';
@@ -18,15 +21,17 @@ import type {
 } from '../../core/models/api.models';
 import {
   formatReadableDate,
+  parseIsoDate,
   statusBadgeClass,
   statusLabel,
+  toIsoDate,
   todayInTimezone,
 } from '../../core/utils/format';
 
 @Component({
   selector: 'app-appointments',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Select, DatePicker],
   template: `
     <div class="aegis-page">
       <div class="aegis-toolbar">
@@ -48,29 +53,50 @@ import {
           <span class="aegis-field-label">Search Patient or Token</span>
           <input class="aegis-input" placeholder="e.g. Priya or T-014" [(ngModel)]="search" (keyup.enter)="reload(1)" />
         </label>
-        <label class="aegis-field">
-          <span class="aegis-field-label">Date</span>
-          <input class="aegis-input mono" type="date" [(ngModel)]="dateFilter" (ngModelChange)="reload(1)" />
-        </label>
-        <label class="aegis-field" style="min-width:190px">
-          <span class="aegis-field-label">Doctor</span>
-          <select class="aegis-select" [(ngModel)]="doctorFilter" (ngModelChange)="reload(1)">
-            <option value="">All Doctors</option>
-            @for (doc of doctors(); track doc.id) {
-              <option [value]="doc.id">{{ doc.name }}</option>
-            }
-          </select>
-        </label>
-        <label class="aegis-field" style="min-width:160px">
-          <span class="aegis-field-label">Status</span>
-          <select class="aegis-select" [(ngModel)]="statusFilter" (ngModelChange)="reload(1)">
-            <option value="">All Statuses</option>
-            <option value="BOOKED">Booked</option>
-            <option value="CHECKED_IN">Checked-In</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
-        </label>
+        <div class="aegis-field" style="min-width:170px">
+          <label class="aegis-field-label" for="appt-date-filter">Date</label>
+          <p-datepicker
+            inputId="appt-date-filter"
+            [(ngModel)]="dateFilterObj"
+            (ngModelChange)="reload(1)"
+            dateFormat="dd-mm-yy"
+            placeholder="All dates"
+            [showIcon]="true"
+            iconDisplay="input"
+            [showClear]="true"
+            [showButtonBar]="true"
+            appendTo="body"
+            styleClass="mono"
+          />
+        </div>
+        <div class="aegis-field" style="min-width:190px">
+          <label class="aegis-field-label" for="appt-doctor-filter">Doctor</label>
+          <p-select
+            inputId="appt-doctor-filter"
+            [options]="doctorOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="doctorFilter"
+            (ngModelChange)="reload(1)"
+            [checkmark]="true"
+            appendTo="body"
+            placeholder="All Doctors"
+          />
+        </div>
+        <div class="aegis-field" style="min-width:160px">
+          <label class="aegis-field-label" for="appt-status-filter">Status</label>
+          <p-select
+            inputId="appt-status-filter"
+            [options]="statusOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="statusFilter"
+            (ngModelChange)="reload(1)"
+            [checkmark]="true"
+            appendTo="body"
+            placeholder="All Statuses"
+          />
+        </div>
         <button type="button" class="aegis-btn aegis-btn-secondary" (click)="resetFilters()">Reset</button>
       </section>
 
@@ -172,6 +198,17 @@ export class AppointmentsComponent implements OnInit {
   private readonly auth = inject(AuthService);
 
   readonly doctors = signal<Doctor[]>([]);
+  readonly doctorOptions = computed(() => [
+    { label: 'All Doctors', value: '' },
+    ...this.doctors().map((d) => ({ label: d.name, value: d.id })),
+  ]);
+  readonly statusOptions = [
+    { label: 'All Statuses', value: '' },
+    { label: 'Booked', value: 'BOOKED' },
+    { label: 'Checked-In', value: 'CHECKED_IN' },
+    { label: 'Completed', value: 'COMPLETED' },
+    { label: 'Cancelled', value: 'CANCELLED' },
+  ];
   readonly items = signal<AppointmentRecord[]>([]);
   readonly total = signal(0);
   readonly page = signal(1);
@@ -179,7 +216,7 @@ export class AppointmentsComponent implements OnInit {
   readonly loading = signal(false);
 
   search = '';
-  dateFilter = '';
+  dateFilterObj: Date | null = null;
   doctorFilter = '';
   statusFilter = '';
 
@@ -188,7 +225,7 @@ export class AppointmentsComponent implements OnInit {
   formatDate = formatReadableDate;
 
   async ngOnInit(): Promise<void> {
-    this.dateFilter = todayInTimezone(this.auth.clinicSettings().clinicTimezone);
+    this.dateFilterObj = parseIsoDate(todayInTimezone(this.auth.clinicSettings().clinicTimezone));
     try {
       const docs = await this.api.get<{ items: Doctor[] }>('/doctors');
       this.doctors.set(docs.items);
@@ -198,7 +235,7 @@ export class AppointmentsComponent implements OnInit {
 
   resetFilters(): void {
     this.search = '';
-    this.dateFilter = '';
+    this.dateFilterObj = null;
     this.doctorFilter = '';
     this.statusFilter = '';
     void this.reload(1);
@@ -210,7 +247,7 @@ export class AppointmentsComponent implements OnInit {
       const res = await this.api.get<PagedResponse<AppointmentRecord>>('/appointments', {
         scope: 'all',
         search: this.search.trim() || undefined,
-        date: this.dateFilter || undefined,
+        date: toIsoDate(this.dateFilterObj) || undefined,
         doctorId: this.doctorFilter || undefined,
         status: this.statusFilter || undefined,
         page,

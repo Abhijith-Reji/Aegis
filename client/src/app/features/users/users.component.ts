@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
+import { Select } from 'primeng/select';
 import { MessageService } from 'primeng/api';
 import { ApiClient } from '../../core/services/api-client.service';
 import { AuthService, extractApiError } from '../../core/auth/auth.service';
@@ -21,7 +22,7 @@ import { formatTimestampInTz } from '../../core/utils/format';
 @Component({
   selector: 'app-users',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DialogModule],
+  imports: [FormsModule, DialogModule, Select],
   template: `
     <div class="aegis-page">
       <div class="aegis-toolbar">
@@ -33,12 +34,18 @@ import { formatTimestampInTz } from '../../core/utils/format';
             [(ngModel)]="search"
             (keyup.enter)="reload(1)"
           />
-          <select class="aegis-select role-select" [(ngModel)]="roleFilter" (ngModelChange)="reload(1)">
-            <option value="">All Roles</option>
-            <option value="admin">Admin</option>
-            <option value="staff">Staff</option>
-            <option value="patient">Patient</option>
-          </select>
+          <div class="role-select">
+            <p-select
+              ariaLabel="Filter by role"
+              [options]="roleFilterOptions"
+              optionLabel="label"
+              optionValue="value"
+              [(ngModel)]="roleFilter"
+              (ngModelChange)="reload(1)"
+              [checkmark]="true"
+              appendTo="body"
+            />
+          </div>
           <button type="button" class="aegis-btn aegis-btn-secondary" (click)="reload(1)">
             <i class="pi pi-search" aria-hidden="true"></i>
             <span>Filter</span>
@@ -151,21 +158,32 @@ import { formatTimestampInTz } from '../../core/utils/format';
           </label>
         }
         <div class="two-col">
-          <label class="aegis-field">
-            <span class="aegis-field-label">Role</span>
-            <select class="aegis-select" name="role" [(ngModel)]="formRole">
-              <option value="admin">Admin</option>
-              <option value="staff">Staff</option>
-              <option value="patient">Patient</option>
-            </select>
-          </label>
-          <label class="aegis-field">
-            <span class="aegis-field-label">Status</span>
-            <select class="aegis-select" name="status" [(ngModel)]="formStatus">
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-          </label>
+          <div class="aegis-field">
+            <label class="aegis-field-label" for="user-role">Role</label>
+            <p-select
+              inputId="user-role"
+              name="role"
+              [options]="roleOptions"
+              optionLabel="label"
+              optionValue="value"
+              [(ngModel)]="formRole"
+              [checkmark]="true"
+              appendTo="body"
+            />
+          </div>
+          <div class="aegis-field">
+            <label class="aegis-field-label" for="user-status">Status</label>
+            <p-select
+              inputId="user-status"
+              name="status"
+              [options]="statusOptions"
+              optionLabel="label"
+              optionValue="value"
+              [(ngModel)]="formStatus"
+              [checkmark]="true"
+              appendTo="body"
+            />
+          </div>
         </div>
         <label class="aegis-field">
           <span class="aegis-field-label">
@@ -230,6 +248,22 @@ export class UsersComponent implements OnInit {
   private readonly api = inject(ApiClient);
   private readonly toast = inject(MessageService);
   readonly auth = inject(AuthService);
+
+  readonly roleFilterOptions: Array<{ label: string; value: UserRole | '' }> = [
+    { label: 'All Roles', value: '' },
+    { label: 'Admin', value: 'admin' },
+    { label: 'Staff', value: 'staff' },
+    { label: 'Patient', value: 'patient' },
+  ];
+  readonly roleOptions: Array<{ label: string; value: UserRole }> = [
+    { label: 'Admin', value: 'admin' },
+    { label: 'Staff', value: 'staff' },
+    { label: 'Patient', value: 'patient' },
+  ];
+  readonly statusOptions: Array<{ label: string; value: UserStatus }> = [
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+  ];
 
   readonly items = signal<AdminUserRecord[]>([]);
   readonly total = signal(0);

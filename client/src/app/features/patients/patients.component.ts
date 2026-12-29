@@ -7,15 +7,18 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
+import { Select } from 'primeng/select';
+import { DatePicker } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { ApiClient } from '../../core/services/api-client.service';
 import { extractApiError } from '../../core/auth/auth.service';
 import type { PagedResponse, Patient, PatientGender } from '../../core/models/api.models';
+import { parseIsoDate, toIsoDate } from '../../core/utils/format';
 
 @Component({
   selector: 'app-patients',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DialogModule],
+  imports: [FormsModule, DialogModule, Select, DatePicker],
   template: `
     <div class="aegis-page">
       <div class="aegis-toolbar">
@@ -27,12 +30,18 @@ import type { PagedResponse, Patient, PatientGender } from '../../core/models/ap
             [(ngModel)]="search"
             (keyup.enter)="reload(1)"
           />
-          <select class="aegis-select filter-select" [(ngModel)]="bloodGroupFilter" (ngModelChange)="reload(1)">
-            <option value="">All Blood Groups</option>
-            @for (bg of bloodGroups; track bg) {
-              <option [value]="bg">{{ bg }}</option>
-            }
-          </select>
+          <div class="filter-select">
+            <p-select
+              ariaLabel="Filter by blood group"
+              [options]="bloodGroupFilterOptions"
+              optionLabel="label"
+              optionValue="value"
+              [(ngModel)]="bloodGroupFilter"
+              (ngModelChange)="reload(1)"
+              [checkmark]="true"
+              appendTo="body"
+            />
+          </div>
           <button type="button" class="aegis-btn aegis-btn-secondary" (click)="reload(1)">Search</button>
         </div>
 
@@ -118,29 +127,48 @@ import type { PagedResponse, Patient, PatientGender } from '../../core/models/ap
           <span class="aegis-field-label">Email</span>
           <input class="aegis-input" type="email" name="email" [(ngModel)]="form.email" />
         </label>
-        <label class="aegis-field">
-          <span class="aegis-field-label">Date of Birth</span>
-          <input class="aegis-input mono" type="date" name="dob" [(ngModel)]="form.dob" />
-        </label>
-        <label class="aegis-field">
-          <span class="aegis-field-label">Gender</span>
-          <select class="aegis-select" name="gender" [(ngModel)]="form.gender">
-            <option value="">Unspecified</option>
-            <option value="female">Female</option>
-            <option value="male">Male</option>
-            <option value="other">Other</option>
-            <option value="prefer_not_to_say">Prefer not to say</option>
-          </select>
-        </label>
-        <label class="aegis-field">
-          <span class="aegis-field-label">Blood Group</span>
-          <select class="aegis-select" name="bloodGroup" [(ngModel)]="form.bloodGroup">
-            <option value="">Unspecified</option>
-            @for (bg of bloodGroups; track bg) {
-              <option [value]="bg">{{ bg }}</option>
-            }
-          </select>
-        </label>
+        <div class="aegis-field">
+          <label class="aegis-field-label" for="patient-dob">Date of Birth</label>
+          <p-datepicker
+            inputId="patient-dob"
+            name="dob"
+            [(ngModel)]="formDob"
+            [maxDate]="maxDobDate"
+            dateFormat="dd-mm-yy"
+            placeholder="dd-mm-yyyy"
+            [showIcon]="true"
+            iconDisplay="input"
+            [showClear]="true"
+            appendTo="body"
+            styleClass="mono"
+          />
+        </div>
+        <div class="aegis-field">
+          <label class="aegis-field-label" for="patient-gender">Gender</label>
+          <p-select
+            inputId="patient-gender"
+            name="gender"
+            [options]="genderOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="form.gender"
+            [checkmark]="true"
+            appendTo="body"
+          />
+        </div>
+        <div class="aegis-field">
+          <label class="aegis-field-label" for="patient-blood-group">Blood Group</label>
+          <p-select
+            inputId="patient-blood-group"
+            name="bloodGroup"
+            [options]="bloodGroupOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="form.bloodGroup"
+            [checkmark]="true"
+            appendTo="body"
+          />
+        </div>
         <label class="aegis-field">
           <span class="aegis-field-label">Emergency Contact Name</span>
           <input class="aegis-input" name="emergencyContactName" [(ngModel)]="form.emergencyContactName" />
@@ -213,6 +241,21 @@ export class PatientsComponent implements OnInit {
   private readonly toast = inject(MessageService);
 
   readonly bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+  readonly bloodGroupFilterOptions = [
+    { label: 'All Blood Groups', value: '' },
+    ...this.bloodGroups.map((bg) => ({ label: bg, value: bg })),
+  ];
+  readonly bloodGroupOptions = [
+    { label: 'Unspecified', value: '' },
+    ...this.bloodGroups.map((bg) => ({ label: bg, value: bg })),
+  ];
+  readonly genderOptions: Array<{ label: string; value: PatientGender | '' }> = [
+    { label: 'Unspecified', value: '' },
+    { label: 'Female', value: 'female' },
+    { label: 'Male', value: 'male' },
+    { label: 'Other', value: 'other' },
+    { label: 'Prefer not to say', value: 'prefer_not_to_say' },
+  ];
   readonly items = signal<Patient[]>([]);
   readonly total = signal(0);
   readonly page = signal(1);
@@ -225,6 +268,8 @@ export class PatientsComponent implements OnInit {
   bloodGroupFilter = '';
   dialogVisible = false;
   form = this.blankForm();
+  formDob: Date | null = null;
+  readonly maxDobDate = new Date();
 
   ngOnInit(): void {
     void this.reload(1);
@@ -267,6 +312,7 @@ export class PatientsComponent implements OnInit {
   openCreate(): void {
     this.editingId.set(null);
     this.form = this.blankForm();
+    this.formDob = null;
     this.dialogVisible = true;
   }
 
@@ -284,6 +330,7 @@ export class PatientsComponent implements OnInit {
       emergencyContactPhone: p.emergencyContactPhone ?? '',
       medicalNotes: p.medicalNotes ?? '',
     };
+    this.formDob = parseIsoDate(p.dob);
     this.dialogVisible = true;
   }
 
@@ -294,7 +341,7 @@ export class PatientsComponent implements OnInit {
         fullName: this.form.fullName.trim(),
         phone: this.form.phone.trim(),
         email: this.form.email.trim() || null,
-        dob: this.form.dob || null,
+        dob: toIsoDate(this.formDob) || null,
         gender: this.form.gender || null,
         bloodGroup: this.form.bloodGroup || null,
         address: this.form.address.trim() || null,

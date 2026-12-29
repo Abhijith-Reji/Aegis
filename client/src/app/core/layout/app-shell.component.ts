@@ -98,12 +98,57 @@ const NAV_ITEMS: NavItem[] = [
           </nav>
         </div>
 
-        @if (!collapsed() || mobileOpen()) {
-          <div class="sidebar-footer">
-            <div class="clinic-name">{{ auth.clinicSettings().clinicName }}</div>
-            <div class="clinic-tz mono">TZ: {{ auth.clinicSettings().clinicTimezone }}</div>
+        <div class="sidebar-bottom">
+          @if (!collapsed() || mobileOpen()) {
+            <div class="clinic-meta">
+              <div class="clinic-name">{{ auth.clinicSettings().clinicName }}</div>
+              <div class="clinic-tz mono">TZ: {{ auth.clinicSettings().clinicTimezone }}</div>
+            </div>
+          }
+
+          <div class="sidebar-account" [class.is-collapsed]="collapsed() && !mobileOpen()">
+            <div
+              class="user-pill"
+              [attr.title]="collapsed() && !mobileOpen() ? (auth.user()?.name + ' (' + auth.user()?.role?.toUpperCase() + ')') : null"
+            >
+              <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+              @if (!collapsed() || mobileOpen()) {
+                <div class="user-meta">
+                  <span class="user-name">{{ auth.user()?.name }}</span>
+                  <span class="user-role">{{ auth.user()?.role?.toUpperCase() }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="sidebar-actions">
+              <button
+                type="button"
+                class="sidebar-action-btn"
+                [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+                [attr.title]="collapsed() && !mobileOpen() ? (theme.isDark() ? 'Light mode' : 'Dark mode') : null"
+                (click)="theme.toggle()"
+              >
+                <i class="pi" [class]="theme.isDark() ? 'pi-sun' : 'pi-moon'" aria-hidden="true"></i>
+                @if (!collapsed() || mobileOpen()) {
+                  <span>{{ theme.isDark() ? 'Light' : 'Dark' }}</span>
+                }
+              </button>
+
+              <button
+                type="button"
+                class="sidebar-action-btn logout-action"
+                aria-label="Logout"
+                [attr.title]="collapsed() && !mobileOpen() ? 'Logout' : null"
+                (click)="auth.logout()"
+              >
+                <i class="pi pi-sign-out" aria-hidden="true"></i>
+                @if (!collapsed() || mobileOpen()) {
+                  <span>Logout</span>
+                }
+              </button>
+            </div>
           </div>
-        }
+        </div>
       </aside>
 
       <!-- Main Column -->
@@ -122,30 +167,6 @@ const NAV_ITEMS: NavItem[] = [
               <h1 class="page-title">{{ pageTitle() }}</h1>
               <span class="page-meta mono">{{ currentDateLabel() }} • {{ auth.clinicSettings().clinicTimezone }}</span>
             </div>
-          </div>
-
-          <div class="topbar-right">
-            <div class="user-pill">
-              <span class="avatar" aria-hidden="true">{{ initials() }}</span>
-              <div class="user-meta">
-                <span class="user-name">{{ auth.user()?.name }}</span>
-                <span class="user-role">{{ auth.user()?.role?.toUpperCase() }}</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              class="aegis-icon-btn"
-              [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
-              (click)="theme.toggle()"
-            >
-              <i class="pi" [class]="theme.isDark() ? 'pi-sun' : 'pi-moon'" aria-hidden="true"></i>
-            </button>
-
-            <button type="button" class="aegis-btn aegis-btn-secondary logout-btn" (click)="auth.logout()">
-              <i class="pi pi-sign-out" aria-hidden="true"></i>
-              <span class="logout-text">Logout</span>
-            </button>
           </div>
         </header>
 
@@ -278,25 +299,157 @@ const NAV_ITEMS: NavItem[] = [
       padding: 0.65rem;
     }
 
-    .sidebar-footer {
+    .sidebar-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .clinic-meta {
       border: 1px solid var(--border-subtle);
       background: var(--bg-canvas);
       border-radius: 10px;
-      padding: 0.75rem;
+      padding: 0.65rem 0.75rem;
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
+      gap: 0.18rem;
     }
 
     .clinic-name {
       font-size: 12px;
       font-weight: 600;
       color: var(--text-primary);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .clinic-tz {
       font-size: 11px;
       color: var(--text-secondary);
+    }
+
+    .sidebar-account {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .sidebar-account.is-collapsed {
+      align-items: center;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      min-width: 0;
+    }
+
+    .sidebar-account.is-collapsed .user-pill {
+      padding: 0.25rem;
+      border: 0;
+      background: transparent;
+      justify-content: center;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .user-role {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--primary-soft-text);
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .sidebar-account.is-collapsed .sidebar-actions {
+      grid-template-columns: 1fr;
+      width: 100%;
+      justify-items: center;
+    }
+
+    .sidebar-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 34px;
+      padding: 0 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+      white-space: nowrap;
+    }
+
+    .sidebar-action-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .sidebar-action-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .sidebar-action-btn.logout-action:hover {
+      background: var(--st-cancelled-bg);
+      color: var(--st-cancelled-text);
+      border-color: var(--st-cancelled-border);
+    }
+
+    .sidebar-account.is-collapsed .sidebar-action-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
     }
 
     .shell-main {
@@ -350,56 +503,6 @@ const NAV_ITEMS: NavItem[] = [
       text-overflow: ellipsis;
     }
 
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      flex-shrink: 0;
-    }
-
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0.25rem 0.65rem 0.25rem 0.3rem;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-canvas);
-    }
-
-    .avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 9999px;
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .user-meta {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-
-    .user-name {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .user-role {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--primary-soft-text);
-      letter-spacing: 0.04em;
-    }
-
     .shell-content {
       flex: 1;
       padding: 1.5rem;
@@ -427,16 +530,8 @@ const NAV_ITEMS: NavItem[] = [
         z-index: 35;
       }
 
-      .user-meta,
-      .logout-text,
       .page-meta {
         display: none;
-      }
-
-      .user-pill {
-        padding: 0.2rem;
-        border: 0;
-        background: transparent;
       }
 
       .shell-topbar {

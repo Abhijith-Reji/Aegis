@@ -234,7 +234,7 @@ import { formatReadableDate, statusBadgeClass, statusLabel } from '../../core/ut
                 </div>
               </div>
               <div class="aegis-table-wrap">
-                <table class="aegis-table">
+                <table class="aegis-table recent-table">
                   <thead>
                     <tr>
                       <th>Token</th>
@@ -246,12 +246,12 @@ import { formatReadableDate, statusBadgeClass, statusLabel } from '../../core/ut
                   <tbody>
                     @for (b of s.recentBookings ?? []; track b.id) {
                       <tr>
-                        <td class="mono" style="font-weight:600">{{ b.tokenLabel }}</td>
+                        <td class="mono" style="font-weight:600;white-space:nowrap">{{ b.tokenLabel }}</td>
                         <td>
                           <div style="font-weight:600">{{ b.patientName }}</div>
                           <div class="aegis-muted" style="font-size:11.5px">{{ b.doctorName }}</div>
                         </td>
-                        <td class="mono aegis-muted">{{ b.formattedTime }}</td>
+                        <td class="mono aegis-muted" style="white-space:nowrap">{{ b.formattedTime }}</td>
                         <td><span class="status-badge" [class]="badgeClass(b.status)">{{ label(b.status) }}</span></td>
                       </tr>
                     } @empty {
@@ -324,9 +324,14 @@ import { formatReadableDate, statusBadgeClass, statusLabel } from '../../core/ut
     }
     .ops-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 1.25rem;
       align-items: start;
+    }
+    .recent-table th,
+    .recent-table td {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
     }
     .panel-head,
     .card-head {
