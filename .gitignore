@@ -1,6 +1,39 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+client/.angular/
+client/out-tsc/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+server/.env
+client/.env
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*.log
+*.local
+*.tsbuildinfo
+
+# Temp & scratch
+tmp/
+scratch/
+logs/
+
+# Agent & lock scratch
 .agents/
 skills-lock.json
-aegis-backend/node_modules/
-aegis-frontend/node_modules/
-aegis-backend/.env
-aegis-frontend/.env
