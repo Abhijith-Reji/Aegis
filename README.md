@@ -16,6 +16,7 @@
   <img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white" />
   <img alt="Express 5" src="https://img.shields.io/badge/Express-5-111827?logo=express&logoColor=white" />
   <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4169e1?logo=postgresql&logoColor=white" />
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white" />
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-059669" />
 </p>
 
@@ -23,9 +24,9 @@
 
 ## Overview
 
-**Aegis** is a full-stack healthcare scheduling platform built for outpatient clinics and diagnostic centers. It pairs a clinical **Light / Dark** interface with a transaction-safe token engine that prevents double bookings under concurrent requests while enforcing strict role-based access control and sanitized audit logging.
+**Aegis** is a full-stack healthcare scheduling platform built for outpatient clinics and diagnostic centers. It pairs a clinical **Light / Dark** interface with a transaction-safe token engine that prevents double bookings under concurrent requests, enforces strict role-based access control, and records a sanitized audit trail.
 
-> **No dummy UI data:** Dashboards, token grids, queue lanes, schedules, and audit logs are backed directly by PostgreSQL via Drizzle ORM migrations and an explicit, idempotent seed script.
+Every dashboard KPI, token grid, queue lane, schedule rule, and audit log is backed directly by PostgreSQL through tracked Drizzle ORM migrations and an explicit, idempotent seed script—with zero mock data inside the UI.
 
 ## Screenshots
 
@@ -39,31 +40,34 @@
 | **Weekly Schedules & Holidays (`/schedules`)** | **Patient Portal Dashboard** |
 | ![Weekly recurring schedule manager](docs/screenshots/schedules.png) | ![Patient portal upcoming token and visit history](docs/screenshots/patient-portal.png) |
 
-## Key Features (Phase 1)
+## Key Features
 
-- **Role-Based Auth & Patient Self-Registration**
-  - JWT authentication with `bcrypt` hashing, fail-fast secret validation, and `Remember Me` storage mode (`localStorage` vs `sessionStorage`).
-  - Transactional patient self-registration (`POST /api/auth/register`) creating linked user and HIS/RIS patient records atomically.
-  - Three roles enforced on both API routes and frontend guards: `admin`, `staff`, and `patient`.
+- **Role-Based Authentication & Patient Self-Registration**
+  - JWT authentication with `bcrypt` hashing, fail-fast secret validation, and a `Remember Me` storage toggle (`localStorage` vs `sessionStorage`).
+  - Transactional patient self-registration (`POST /api/auth/register`) that creates linked user and patient demographic records atomically.
+  - Three roles enforced on both Express middleware and Angular route guards: `admin`, `staff`, and `patient`.
 - **Movie-Ticket-Style Token Booking (`/book`)**
   - Dynamic, clinic-timezone-safe (`Asia/Kolkata` default) slot generation grouped into Morning and Afternoon sessions.
-  - Displays break-window dividers, disabled booked slots, holiday/leave blocks, and a **"Slots Full"** banner with alternative date/clinician suggestions.
+  - Displays break-window dividers, disabled booked slots, holiday/leave blocks, and a **"Slots Full"** banner with alternative date and clinician suggestions.
 - **Concurrency-Safe Queue Engine**
-  - Prevents race-condition double bookings using PostgreSQL row-level locking (`SELECT ... FOR UPDATE` on the doctor record inside a transaction) plus a partial unique index on active/completed tokens (`WHERE status <> 'CANCELLED'`).
-  - Supports **Check-In**, **Complete**, and **Cancel** transitions (cancelled tokens immediately re-open for booking).
+  - Prevents race-condition double bookings using PostgreSQL row-level locking (`SELECT ... FOR UPDATE` on the doctor record inside a transaction) plus a partial unique index on non-cancelled tokens (`WHERE status <> 'CANCELLED'`).
+  - Supports **Check-In**, **Complete**, and **Cancel** transitions; cancelled tokens immediately re-open for booking.
 - **Doctor, Schedule & Holiday Management**
   - Full doctor CRUD with specialty, qualifications, room number, consultation fee, slot interval, and max token caps (`/doctors`).
   - Recurring `MON`–`SUN` schedules with break windows plus clinic-wide and doctor-specific holiday blocking (`/schedules`).
 - **HIS/RIS Patient Portal**
   - Searchable patient demographics directory for Admin/Staff (`/patients`).
   - Self-service patient profile (`/profile`) and upcoming/past visit history (`/my-appointments`).
-- **Operational Dashboards, Settings & Audit Trail**
-  - Live KPI cards and today's queue lane powered by `/api/dashboard/summary` (zero mock data).
-  - Tabbed Settings page with **General** clinic configuration and **Theme** preferences (Light / Dark / System, table density, reduced motion).
-  - Transactional, sanitized audit trail (`/audit`) that strips passwords, tokens, and raw PII before writing.
-- **Container-First & Desktop-Ready**
-  - 3-service Docker Compose stack (`postgres:18-alpine`, `node:24-alpine`, `nginx:1.27-alpine`).
-  - Runtime `/assets/config.json` API loader prepares the Angular SPA for future Electron desktop packaging.
+- **Cohesive Light & Dark Design System**
+  - Unified neutral charcoal-zinc dark theme and crisp slate light theme with clinical emerald accents across every view.
+  - Custom-themed PrimeNG 21 `p-select` dropdowns (with inline search filtering on high-cardinality lists) and `p-datepicker` date/time pickers matching the active theme.
+  - Collapsible role-based sidebar with clinic timezone info, account badge, theme toggle, and logout anchored at the bottom.
+- **Live Dashboards, Settings & Sanitized Audit Trail**
+  - Role-scoped live KPIs and today's queue lane powered by `GET /api/dashboard/summary`.
+  - Tabbed Settings page with **General** clinic configuration (admin) and **Theme** preferences (Light / Dark / System, table row density, reduced motion).
+  - Transactional audit log viewer (`/audit`) that strips passwords, tokens, and raw PII before persisting events.
+- **Container-First Deployment**
+  - 3-service Docker Compose stack (`postgres:18-alpine`, `node:24-alpine`, `nginx:1.27-alpine`) with healthchecks, automatic migrations on startup, and runtime `/assets/config.json` API loading so deployments can change API endpoints without rebuilding the Angular bundle.
 
 ## Architecture
 
@@ -83,6 +87,28 @@ flowchart LR
 | Testing | Vitest 4 (frontend & backend unit tests; Supertest installed for API integration testing) |
 | Delivery | Docker Compose, multi-stage Dockerfiles, Nginx 1.27 alpine reverse proxy |
 
+## Engineering & Security Highlights
+
+- **Zero Double-Bookings Under Race Conditions:** Token reservations lock the target doctor row (`FOR UPDATE`) inside a database transaction and rely on a partial unique index as a hard database guarantee.
+- **Clinic-Timezone-Safe Date Math:** Slot generation, advance-booking windows, and calendar pickers operate strictly in the clinic's configured IANA timezone rather than container or host local midnight.
+- **Privacy-First Logging:** Structured console logs and transactional audit entries automatically redact passwords, tokens, authorization headers, emails, phone numbers, DOBs, and medical notes.
+- **Strict Input & Config Validation:** Every API request is validated with Zod schemas; production startup fails fast if `JWT_SECRET` is missing or shorter than 32 characters.
+
+## API Overview
+
+| Base Route | Description |
+| --- | --- |
+| `GET /api/health` | Liveness and PostgreSQL connectivity check |
+| `/api/auth` | Login, transactional patient registration, and session hydration (`/me`) |
+| `/api/dashboard` | Live role-scoped KPI summary, queue lane, and recent bookings |
+| `/api/doctors` | Doctor CRUD and dynamic date slot generation (`/:id/slots`) |
+| `/api/schedules` | Weekly recurring `MON`–`SUN` rules and clinic/doctor holiday blocks |
+| `/api/appointments` | Concurrency-safe booking, listing, status updates, and cancellation |
+| `/api/patients` | Staff/Admin patient directory CRUD and patient self-service `/me` profile |
+| `/api/users` | Admin user account management and activation toggles |
+| `/api/settings` | Clinic configuration (name, IANA timezone, booking window, notice) |
+| `/api/audit-logs` | Admin paginated and filterable sanitized audit trail |
+
 ## Quick Start
 
 ### Prerequisites
@@ -101,7 +127,7 @@ Generate a strong `JWT_SECRET` (required in production, minimum 32 characters) a
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-### 2. Start the Stack (Production-Like Container Mode)
+### 2. Start the Stack (Containerized Mode)
 
 ```bash
 docker compose up --build -d
@@ -119,7 +145,7 @@ node scripts/db-seed.mjs
 
 Dev ports: Client **`http://localhost:4200`**, API **`http://localhost:3000`**, PostgreSQL **`localhost:5432`**.
 
-> On Windows Docker Desktop, host bind-mount edits may not always trigger `ng serve` / `tsx watch` reloads without restarting the container or enabling polling.
+> On Windows Docker Desktop, host bind-mount edits may require restarting the container or enabling polling for `ng serve` / `tsx watch` to pick up changes.
 
 ### Default Seed Accounts (Local Demo Only)
 
@@ -164,7 +190,7 @@ npm test -- --watch=false
 Aegis/
 ├── client/                 # Angular 21 + PrimeNG 21 SPA (Nginx in production Docker)
 │   ├── public/assets/      # Brand SVG identity & runtime config.json
-│   └── src/app/            # Core auth/theme/layout shell + Phase 1 feature modules
+│   └── src/app/            # Core auth/theme/layout shell + feature modules
 ├── server/                 # Node 24 + Express 5 + TypeScript REST API
 │   ├── drizzle/            # Tracked SQL migrations & snapshots
 │   └── src/                # Config, DB schema/seed, middleware, modules, utils
@@ -179,15 +205,10 @@ Aegis/
 
 ## Documentation
 
-- [Product Requirements & Architecture (Phase 1 v2.0)](docs/PRD.md)
+- [Product Requirements & Architecture](docs/PRD.md)
 - [Developer Setup Guide](docs/DEVELOPER_SETUP.md)
 - [Operations Runbook](docs/OPERATIONS.md)
 - [Docs Index](docs/README.md)
-
-## Roadmap
-
-- **Phase 1 (Complete):** Auth/RBAC, doctors, recurring schedules & holidays, HIS/RIS patient portal, concurrency-safe token booking, live dashboards, themeable Settings, sanitized audit logs, Docker Compose deployment.
-- **Phase 2 (Planned):** Reusable Supertest API & concurrency test suite, Electron desktop packaging (`.exe`), waiting-room TV queue display, automated notifications & password reset, optional Google OAuth, and multi-clinic support.
 
 ## License
 

@@ -78,7 +78,7 @@ npm start
 
 The Angular bundle loads `/assets/config.json` at startup via `provideAppInitializer` (before bootstrapping routes).
 - Behind Docker Nginx: `{ "apiBaseUrl": "/api" }` (Nginx reverse-proxies `/api/` to `http://server:3000`).
-- Future Electron desktop packaging: swap `/assets/config.json` to `{ "apiBaseUrl": "https://your-clinic-host/api" }` without rebuilding the Angular bundle.
+- Standalone frontend/API hosting: swap `/assets/config.json` to `{ "apiBaseUrl": "https://your-clinic-host/api" }` without rebuilding the Angular bundle.
 
 ## 6. Running Tests & Type Checks
 
