@@ -11,6 +11,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Abhijith-Reji/Aegis/actions/workflows/ci.yml">
+    <img alt="CI" src="https://github.com/Abhijith-Reji/Aegis/actions/workflows/ci.yml/badge.svg" />
+  </a>
   <img alt="Angular 21" src="https://img.shields.io/badge/Angular-21-dd0031?logo=angular&logoColor=white" />
   <img alt="PrimeNG 21" src="https://img.shields.io/badge/PrimeNG-21_Aura-10b981" />
   <img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white" />
@@ -188,6 +191,7 @@ npm test -- --watch=false
 
 ```text
 Aegis/
+├── .github/workflows/      # GitHub Actions CI (server, client, Compose validation)
 ├── client/                 # Angular 21 + PrimeNG 21 SPA (Nginx in production Docker)
 │   ├── public/assets/      # Brand SVG identity & runtime config.json
 │   └── src/app/            # Core auth/theme/layout shell + feature modules
@@ -209,6 +213,16 @@ Aegis/
 - [Developer Setup Guide](docs/DEVELOPER_SETUP.md)
 - [Operations Runbook](docs/OPERATIONS.md)
 - [Docs Index](docs/README.md)
+
+## Future Enhancements
+
+Planned ideas outside the current release (kept decoupled from core scheduling workflows):
+
+- **API & Concurrency Test Suite:** Reusable Vitest + Supertest integration tests covering auth, RBAC, booking race conditions, token release on cancel, and audit redaction.
+- **Notifications & Password Reset:** Automated email, SMS, or WhatsApp appointment reminders and self-service password reset flows.
+- **Optional OAuth Sign-In:** Social login (e.g., Google OAuth) alongside local email/password authentication.
+- **Waiting-Room Display & Analytics:** Real-time TV queue board and clinic utilization/throughput reporting.
+- **Telemedicine, Billing & Multi-Clinic:** Online payments, video consultations, digital prescriptions, and multi-tenant clinic support.
 
 ## License
 

@@ -145,3 +145,13 @@ Aegis/
 ├── LICENSE                     # MIT License
 └── README.md                   # Project overview
 ```
+
+---
+
+## 5. Future Enhancements
+
+- **API & Concurrency Test Suite:** Reusable Vitest + Supertest integration tests covering auth, RBAC, double-booking race conditions, cancellation release, and audit sanitization.
+- **Notifications & Password Reset:** Automated SMS / Email / WhatsApp appointment reminders and self-service password reset.
+- **Optional OAuth Sign-In:** Social login (e.g., Google OAuth) alongside email/password auth.
+- **Waiting-Room Display & Analytics:** Real-time TV queue display and clinic utilization analytics.
+- **Telemedicine, Billing & Multi-Clinic:** Online payments, video consultations, digital prescriptions, and multi-tenant clinic support.
